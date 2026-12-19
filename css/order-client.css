@@ -575,6 +575,48 @@
   color: var(--text-on-primary) !important;
 }
 
+/* ── Special Warm Orange Offers Pill (Option 1) ── */
+.cat-card-pill.cat-pill-offers,
+[data-theme="light"] .cat-card-pill.cat-pill-offers {
+  background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%) !important;
+  border: 1px solid #FDBA74 !important;
+  color: #C2410C !important;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.14) !important;
+}
+.cat-card-pill.cat-pill-offers .cat-card-icon,
+.cat-card-pill.cat-pill-offers .cat-card-label,
+[data-theme="light"] .cat-card-pill.cat-pill-offers .cat-card-icon,
+[data-theme="light"] .cat-card-pill.cat-pill-offers .cat-card-label {
+  color: #C2410C !important;
+  font-weight: 800 !important;
+}
+[data-theme="dark"] .cat-card-pill.cat-pill-offers {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.22) 0%, rgba(234, 88, 12, 0.14) 100%) !important;
+  border: 1px solid rgba(251, 146, 60, 0.45) !important;
+  color: #FDBA74 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28) !important;
+}
+[data-theme="dark"] .cat-card-pill.cat-pill-offers .cat-card-icon,
+[data-theme="dark"] .cat-card-pill.cat-pill-offers .cat-card-label {
+  color: #FDBA74 !important;
+}
+.cat-card-pill.cat-pill-offers.active,
+[data-theme="light"] .cat-card-pill.cat-pill-offers.active,
+[data-theme="dark"] .cat-card-pill.cat-pill-offers.active {
+  background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%) !important;
+  border-color: #EA580C !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35) !important;
+}
+.cat-card-pill.cat-pill-offers.active .cat-card-icon,
+.cat-card-pill.cat-pill-offers.active .cat-card-label,
+[data-theme="light"] .cat-card-pill.cat-pill-offers.active .cat-card-icon,
+[data-theme="light"] .cat-card-pill.cat-pill-offers.active .cat-card-label,
+[data-theme="dark"] .cat-card-pill.cat-pill-offers.active .cat-card-icon,
+[data-theme="dark"] .cat-card-pill.cat-pill-offers.active .cat-card-label {
+  color: #FFFFFF !important;
+}
+
 /* Fallback legacy .cat-pill */
 .cat-pill {
   user-select: none;
@@ -2389,9 +2431,9 @@ html[dir="ltr"] .cart-drawer.open {
   flex-direction: row !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
-  gap: 12px !important;
+  gap: 10px !important;
   overflow-x: auto !important;
-  padding: 6px 4px 8px 4px !important;
+  padding: 4px 6px 6px 6px !important;
   scroll-padding: 0 10px !important;
   scrollbar-width: none !important;
   -webkit-overflow-scrolling: touch !important;
@@ -2446,10 +2488,10 @@ html[dir="ltr"] .cart-drawer.open {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   cursor: pointer;
   flex-shrink: 0;
-  width: 76px;
+  width: 64px;
   text-align: center;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -2457,13 +2499,12 @@ html[dir="ltr"] .cart-drawer.open {
   transform: scale(0.92);
 }
 .story-ring-wrap {
-  width: 66px;
-  height: 66px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
-  padding: 2.5px;
-  background: var(--primary);
+  padding: 2px;
+  background: linear-gradient(135deg, #F97316 0%, #FB923C 55%, #FBBF24 100%);
   background-size: 300% 300%;
-  
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2487,10 +2528,10 @@ html[dir="ltr"] .cart-drawer.open {
   border: 2px solid var(--bg);
 }
 .story-circle-label {
-  font-size: 0.79rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--text-main);
-  max-width: 76px;
+  max-width: 64px;
   line-height: 1.2;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -2503,16 +2544,16 @@ html[dir="ltr"] .cart-drawer.open {
 }
 @media (min-width: 1024px) {
   .story-circle-item {
-    width: 88px;
-    gap: 8px;
+    width: 72px;
+    gap: 5px;
   }
   .story-ring-wrap {
-    width: 78px;
-    height: 78px;
+    width: 62px;
+    height: 62px;
   }
   .story-circle-label {
-    font-size: 0.88rem;
-    max-width: 88px;
+    font-size: 0.78rem;
+    max-width: 72px;
   }
 }
 
@@ -3305,16 +3346,18 @@ html[dir="ltr"] .cart-drawer.open {
 }
 .story-bar-segment {
   flex: 1;
-  height: 3px;
-  background: var(--overlay-light);
+  height: 3.5px;
+  background: rgba(255, 255, 255, 0.34);
   border-radius: 99px;
   overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 .story-bar-fill {
   height: 100%;
   width: 0%;
-  background: var(--surface);
+  background: #FFFFFF;
   border-radius: 99px;
+  transition: width 0.05s linear;
 }
 .story-bar-fill.finished {
   width: 100%;
@@ -3339,7 +3382,7 @@ html[dir="ltr"] .cart-drawer.open {
   height: 36px;
   border-radius: 50%;
   object-fit: cover;
-  border1.5px solid var(--border);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
 }
 .story-header-title {
   color: var(--text-on-primary);
@@ -3380,16 +3423,18 @@ html[dir="ltr"] .cart-drawer.open {
   inset: 0;
   background: linear-gradient(to bottom, var(--overlay-dark) 0%, transparent 35%, transparent 60%, var(--overlay-dark) 100%);
 }
+/* RTL Story Tap Navigation: Left = Next Story (leftward), Right = Previous Story (rightward) */
 .story-touch-prev, .story-touch-next {
   position: absolute;
-  top: 60px;
-  bottom: 140px;
-  width: 40%;
+  top: 64px;
+  bottom: 130px;
+  width: 45%;
   z-index: 8;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.story-touch-prev { left: 0; }
-.story-touch-next { right: 0; }
+.story-touch-next { left: 0; }
+.story-touch-prev { right: 0; }
 
 .story-footer-card {
   position: absolute;

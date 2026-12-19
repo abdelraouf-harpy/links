@@ -117,7 +117,7 @@
   <link rel="dns-prefetch" href="https://i.ibb.co">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/order-tokens.css?v=203.1">
-  <link rel="stylesheet" href="css/order-client.css?v=203.1">
+  <link rel="stylesheet" href="css/order-client.css?v=203.5">
   <style id="harpy-critical-layout">
     /* ═══════════════════════════════════════════════════════════
        CRITICAL DEFENSIVE INLINE SHIELD (Prevents SW Cache Mismatches)
@@ -382,10 +382,86 @@
       border-color: var(--border);
     }
 
+    @media (max-width: 991px) {
+      .menu-compact-header {
+        position: relative;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        width: calc(100% - 16px);
+        margin: 6px 8px 4px 8px;
+        padding: 9px 11px;
+        border-radius: 16px;
+        border: 1px solid rgba(234, 88, 12, 0.22);
+        box-shadow: 0 4px 14px rgba(234, 88, 12, 0.07);
+        background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 60%, #FFEDD5 100%) !important;
+      }
+      [data-theme="dark"] .menu-compact-header {
+        border-color: rgba(249, 115, 22, 0.28);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        background: linear-gradient(135deg, #271A12 0%, #1C1917 62%, #2B1A10 100%) !important;
+      }
+      .menu-header-brand-group {
+        width: 100%;
+        padding-left: 84px;
+        gap: 9px;
+      }
+      .menu-header-store-name {
+        font-size: 1.02rem;
+        line-height: 1.3;
+      }
+      .menu-header-store-tagline {
+        font-size: 11px;
+        line-height: 1.35;
+        padding-block: 0;
+        color: #7C2D12;
+        -webkit-line-clamp: 1;
+      }
+      [data-theme="dark"] .menu-header-store-tagline {
+        color: #FDBA74;
+      }
+      .menu-header-meta-chips {
+        width: 100%;
+        gap: 5px;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+      .menu-meta-pill.pill-dark {
+        background: rgba(255, 255, 255, 0.82);
+        border-color: rgba(234, 88, 12, 0.18);
+        color: #7C2D12;
+        font-size: 10px;
+        padding: 2px 7px;
+      }
+      [data-theme="dark"] .menu-meta-pill.pill-dark {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(249, 115, 22, 0.22);
+        color: #FED7AA;
+      }
+      .menu-meta-pill.pill-status {
+        position: absolute;
+        top: 10px;
+        left: 11px;
+        background: rgba(255, 255, 255, 0.92);
+        border-color: rgba(22, 163, 74, 0.25);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        font-size: 10px;
+        padding: 3px 8px;
+      }
+      [data-theme="dark"] .menu-meta-pill.pill-status.open {
+        background: rgba(22, 163, 74, 0.18);
+        border-color: rgba(34, 197, 94, 0.35);
+      }
+      [data-theme="dark"] .menu-meta-pill.pill-status.closed {
+        background: rgba(239, 68, 68, 0.18);
+        border-color: rgba(248, 113, 113, 0.35);
+      }
+    }
+
     @media (max-width: 380px) {
       .menu-compact-header {
-        padding: 8px 8px 4px 8px;
-        gap: 4px;
+        padding: 8px 9px;
+        gap: 5px;
       }
       .menu-header-logo-box {
         width: 38px;
@@ -393,23 +469,23 @@
         min-width: 38px;
       }
       .menu-header-brand-group {
-        gap: 6px;
+        gap: 7px;
+        padding-left: 76px;
       }
       .menu-header-store-name {
         font-size: 0.96rem;
-        line-height: 1.35;
+        line-height: 1.3;
       }
       .menu-header-store-tagline {
-        font-size: 11px;
-        line-height: 1.45;
-        padding-block: 2px;
+        font-size: 10.5px;
+        line-height: 1.3;
       }
       .menu-header-meta-chips {
-        gap: 3px;
+        gap: 4px;
       }
       .menu-meta-pill {
         font-size: 9.5px;
-        padding: 2px 5px;
+        padding: 2px 6px;
         gap: 3px;
       }
     }
@@ -434,10 +510,10 @@
       background: var(--bg) !important;
     }
     [data-theme="dark"] .menu-compact-header {
-      background: var(--bg) !important;
+      background: linear-gradient(135deg, #271A12 0%, #1C1917 62%, #2B1A10 100%) !important;
     }
     [data-theme="light"] .menu-compact-header {
-      background: var(--bg) !important;
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 60%, #FFEDD5 100%) !important;
     }
 
     /* 4. Clean Promo Announcement Bar */
@@ -2814,7 +2890,7 @@
   <script src="js/store.js?v=203.1"></script>
   <script src="js/core/qrcode.min.js?v=203.1"></script>
   <script src="js/client/client-core.js?v=203.1"></script>
-  <script src="js/client/menu-view.js?v=203.1"></script>
+  <script src="js/client/menu-view.js?v=203.5"></script>
   <script src="js/client/stories-viewer.js?v=203.1"></script>
   <script src="js/client/customizer-modal.js?v=203.1"></script>
   <script src="js/client/cart-ledger.js?v=203.1"></script>

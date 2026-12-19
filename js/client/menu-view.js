@@ -180,10 +180,10 @@ function renderCategories() {
     `;
 
     if (offersCount > 0) {
-      const offersLbl = (curLang === 'en') ? `Hot Offers (${offersCount})` : `العروض الحالية (${offersCount})`;
+      const offersLbl = (curLang === 'en') ? 'Hot Offers' : 'العروض الحالية';
       html += `
         <button class="cat-card-pill cat-pill cat-pill-offers ${isOffersActive ? 'active' : ''}" data-cat="__offers__" onclick="handleCategoryFilter('__offers__')" title="${offersLbl}">
-          <div class="cat-card-icon"><svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 15 8l6 .8-4.4 4.2 1.1 6-5.7-3-5.7 3 1.1-6L3 8.8 9 8l3-6Z"/></svg></div>
+          <div class="cat-card-icon"><svg viewBox="0 0 24 24" class="cat-svg-icon" fill="currentColor"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"/></svg></div>
           <span class="cat-card-label">${offersLbl}</span>
         </button>
       `;
