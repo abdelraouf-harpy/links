@@ -3,13 +3,46 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://harpymenu.com/</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://harpymenu.com/assets/brand/og_banner.png</image:loc>
-      <image:title>Harpy Order — نظام إدارة مطاعم سحابي متكامل</image:title>
+      <image:title>Harpy Order — نظام إدارة مطاعم ومتاجر سحابي متكامل</image:title>
       <image:caption>منيو رقمي سريع بالـ QR، نقاط البيع والكاشير POS، شاشة المطبخ الحية KDS، وإدارة المخزون</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://harpymenu.com/elmetaashy</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/pq2pimug/image/upload/v1794336402/mnl4qazblj9bhwpnocy5.jpg</image:loc>
+      <image:title>El Metaashy</image:title>
+      <image:caption>الجوع لما ينادي.. المتعشي هو الحل 🍔🔥</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://harpymenu.com/king</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/pq2pimug/image/upload/v1794005707/fekgebaclepbe4hmt4ga.jpg</image:loc>
+      <image:title>king</image:title>
+      <image:caption>أشهى المشويات، البرجر الفاخر، والبيتزا الإيطالية على أصولها</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://harpymenu.com/smoke</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://harpymenu.com/assets/brand/harpy_order_emblem_transparent.png</image:loc>
+      <image:title>Smoke</image:title>
+      <image:caption>متجر Smoke الإلكتروني والطلب المباشر</image:caption>
     </image:image>
   </url>
 </urlset>

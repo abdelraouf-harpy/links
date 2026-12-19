@@ -470,6 +470,7 @@
       if (appleTitleMeta) appleTitleMeta.content = finalShortName;
 
       // Broadcast to Service Worker
+      userRequestedSwReload = true;
       if (navigator.serviceWorker && navigator.serviceWorker.controller) {
         navigator.serviceWorker.controller.postMessage({
           type: 'SET_DYNAMIC_MANIFEST',
@@ -581,24 +582,27 @@
     }
   }
 
+  let userRequestedSwReload = false;
+
   // ── 5. Register Service Worker with Clean Update Engine ───────
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      // Register strictly-scoped SW for each app independently (No cross-purging)
-      const swUrl = './sw.js?v=195.0';
-      const targetScope = isAdmin ? './admin/' : './order/';
+      // Resolve root Service Worker accurately from both root and /order/ or /admin/ subfolders
+      const isSubdirApp = /\/(order|admin|menu)(\/|$)/i.test(window.location.pathname);
+      const swUrl = isSubdirApp ? '../sw.js' : './sw.js';
 
-      let refreshing = false;
+      // NEVER forcibly reload the page on background controllerchange — only reload when
+      // the user explicitly clicks the Update button! This eliminates random refresh/flicker.
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshing) {
-          refreshing = true;
+        if (userRequestedSwReload) {
+          userRequestedSwReload = false;
           window.location.reload();
         }
       });
-      navigator.serviceWorker.register(swUrl, { scope: targetScope })
+
+      navigator.serviceWorker.register(swUrl, { scope: isSubdirApp ? '../' : './', updateViaCache: 'none' })
         .then(reg => {
           window.__swRegistration = reg;
-          try { reg.update(); } catch(e) {}
 
           // If user already updated or dismissed this build, NEVER show
           if (isUpdateAlreadyHandled()) return;

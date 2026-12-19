@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT_DIR = path.resolve(__dirname, '..');
 const RTDB_BASE = 'https://harpy-order-default-rtdb.firebaseio.com';
 const MASTER_KEY = (process.env.FIREBASE_MASTER_KEY || '').trim();
-const ASSET_VERSION = '203.1';
+const ASSET_VERSION = '203.4';
 
 const RESERVED_SLUGS = new Set([
   'admin', 'order', 'menu', 'cards', 'assets', 'js', 'css', 'scripts',
@@ -177,6 +177,8 @@ function buildMenuEntryHtml(slug, name, desc, logoUrl, themeColor, manifestHref,
   <title>${title}</title>
 
   <meta name="description" content="${safeDesc}">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://harpymenu.com/${slug}">
 
   <!-- Open Graph / WhatsApp / Facebook / Telegram Social Preview -->
   <meta property="og:type" content="${ogType}">
@@ -241,6 +243,7 @@ function buildAdminEntryHtml(slug, name, logoUrl, themeColor, manifestHref, busi
   <title>${title}</title>
 
   <meta name="description" content="${desc}">
+  <meta name="robots" content="noindex, nofollow">
 
   <!-- Open Graph / WhatsApp / Facebook / Telegram Social Preview -->
   <meta property="og:type" content="website">
@@ -483,6 +486,20 @@ async function run() {
   );
   update404Registry(registry);
   updateFirebaseRedirects(activeSlugs);
+
+  // Dynamically generate sitemap.xml with homepage + all active public tenant URLs
+  const todayIso = new Date().toISOString().split('T')[0];
+  const sitemapEntries = [
+    `  <url>\n    <loc>https://harpymenu.com/</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n    <image:image>\n      <image:loc>https://harpymenu.com/assets/brand/og_banner.png</image:loc>\n      <image:title>Harpy Order — نظام إدارة مطاعم ومتاجر سحابي متكامل</image:title>\n      <image:caption>منيو رقمي سريع بالـ QR، نقاط البيع والكاشير POS، شاشة المطبخ الحية KDS، وإدارة المخزون</image:caption>\n    </image:image>\n  </url>`
+  ];
+  for (const slug of activeSlugs) {
+    const t = registry[slug];
+    sitemapEntries.push(
+      `  <url>\n    <loc>https://harpymenu.com/${slug}</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n    <image:image>\n      <image:loc>${escapeHtml(t.logo)}</image:loc>\n      <image:title>${escapeHtml(t.name)}</image:title>\n      <image:caption>${escapeHtml(t.desc)}</image:caption>\n    </image:image>\n  </url>`
+    );
+  }
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${sitemapEntries.join('\n')}\n</urlset>\n`;
+  fs.writeFileSync(path.join(ROOT_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
 
   console.log(`=== Done: ${activeSlugs.length} active, ${deletedSlugs.size} pruned ===`);
 }
