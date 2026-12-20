@@ -989,7 +989,7 @@ function addSizeRow(name = '', price = '') {
   const safeVal = (price === '' || price === null || price === undefined) ? '' : price;
   div.innerHTML = `
     <input type="text" class="form-input size-name-input" placeholder="حجم إضافي (مثال: دبل / تريبل)" value="${Store.escapeHtml ? Store.escapeHtml(name) : name}">
-    <input type="number" class="form-input font-num size-price-input" placeholder="+فرق السعر" value="${safeVal}" step="0.5">
+    <input type="number" class="form-input font-num size-price-input" placeholder="سعر الحجم" value="${safeVal}" step="0.5">
     <button type="button" class="btn btn-ghost btn-sm prod-row-remove-btn" onclick="this.parentElement.remove(); syncRecipeSizesUI();" title="حذف الحجم"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
   `;
 

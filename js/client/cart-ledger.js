@@ -265,7 +265,7 @@ window.handlePairingAddItem = function(productId, event) {
   }
 
   const effBasePrice = (Store.getEffectiveProductPrice) ? Store.getEffectiveProductPrice(p) : p.price;
-  const unitPrice = effBasePrice + effSzPrice;
+  const unitPrice = (defaultSize && effSzPrice > 0) ? effSzPrice : effBasePrice;
   const isTimed = !!(window.NicheEngine && NicheEngine.isTimedOfferActive(p));
 
   const targetItem = {

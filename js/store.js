@@ -4920,7 +4920,7 @@ const Store = {
       const addonsTotal = Array.isArray(clone.selectedAddons)
         ? clone.selectedAddons.reduce((s, a) => s + Number(a.price || 0), 0)
         : 0;
-      const liveUnit = Math.round((liveBase + liveSizePrice + addonsTotal) * 100) / 100;
+      const liveUnit = Math.round((((liveSizePrice > 0) ? liveSizePrice : liveBase) + addonsTotal) * 100) / 100;
 
       if (Math.abs(Number(clone.price || 0) - liveUnit) > 0.01) {
         if (clone.appliedOfferEndsAt && now >= Number(clone.appliedOfferEndsAt)) {

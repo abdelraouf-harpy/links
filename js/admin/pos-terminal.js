@@ -244,8 +244,8 @@ window.openPOSItemModal = function(prod) {
         <div style="font-size:12px; font-weight:800; color:var(--text-main); margin-bottom:8px;">اختر الحجم:</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:8px;">
           ${displaySizes.map((s, idx) => {
-            const sizeModifier = parseFloat(s.price) || 0;
-            const sizeTotalPrice = basePrice > 0 ? (basePrice + sizeModifier) : sizeModifier;
+            const sizePrice = parseFloat(s.price) || 0;
+            const sizeTotalPrice = (s.isVirtualBase || sizePrice <= 0) ? basePrice : sizePrice;
             return `
               <div id="pos-size-opt-${idx}" onclick="selectPOSModalSize(${idx})" style="border:1.5px solid ${idx === 0 ? 'var(--primary)' : 'var(--border)'}; background:${idx === 0 ? 'var(--primary-subtle)' : 'var(--surface)'}; padding:8px 10px; border-radius:var(--radius-xs); cursor:pointer; text-align:center; transition:all 0.15s ease;">
                 <div style="font-size:12px; font-weight:800; color:var(--text-main);">${s.name}</div>
@@ -340,8 +340,9 @@ window.confirmPOSItemCustomization = function() {
   const note = (document.getElementById('pos-modal-item-note')?.value || '').trim();
 
   let finalPrice = parseFloat(posModalProduct.price) || 0;
-  if (posModalSelectedSize) {
-    finalPrice += (parseFloat(posModalSelectedSize.price) || 0);
+  if (posModalSelectedSize && !posModalSelectedSize.isVirtualBase) {
+    const selSizePrice = parseFloat(posModalSelectedSize.price) || 0;
+    if (selSizePrice > 0) finalPrice = selSizePrice;
   }
   posModalSelectedAddons.forEach(a => {
     finalPrice += (parseFloat(a.price) || 0);

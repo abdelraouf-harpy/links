@@ -6,7 +6,7 @@ try {
   console.warn("[SW] OneSignal worker import notice:", e);
 }
 
-const CACHE_NAME = 'order-pwa-v203.7';
+const CACHE_NAME = 'order-pwa-v203.8';
 const IMAGE_CACHE_NAME = 'order-images-v6';
 const ASSETS_TO_CACHE = [
   './',
@@ -51,23 +51,23 @@ const ASSETS_TO_CACHE = [
   './js/core/i18n.js?v=203.1',
   './js/core/niche-engine.js?v=203.1',
   './js/core/module-enforcer.js?v=203.1',
-  './js/store.js?v=203.1',
+  './js/store.js?v=203.8',
   './js/admin/admin-core.js?v=203.1',
   './js/admin/admin-auth.js?v=203.1',
   './js/admin/kitchen-orders.js?v=203.1',
   './js/admin/inventory-manager.js?v=203.1',
-  './js/admin/catalog-manager.js?v=203.7',
+  './js/admin/catalog-manager.js?v=203.8',
   './js/admin/category-manager.js?v=203.1',
   './js/admin/stories-manager.js?v=203.1',
   './js/admin/backup-restore.js?v=203.1',
   './js/admin/settings-manager.js?v=203.1',
-  './js/admin/pos-terminal.js?v=203.6',
+  './js/admin/pos-terminal.js?v=203.8',
   './js/admin/admin-push.js?v=203.1',
   './js/client/client-core.js?v=203.1',
   './js/client/menu-view.js?v=203.5',
   './js/client/stories-viewer.js?v=203.1',
-  './js/client/customizer-modal.js?v=203.6',
-  './js/client/cart-ledger.js?v=203.1',
+  './js/client/customizer-modal.js?v=203.8',
+  './js/client/cart-ledger.js?v=203.8',
   './js/client/order-tracking.js?v=203.1',
   './js/portfolio.js?v=8.0',
   './js/app.js?v=203.1',

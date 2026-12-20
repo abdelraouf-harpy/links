@@ -84,9 +84,9 @@ window.openCustomizer = function(productId, options = {}) {
   if (displaySizes.length > 0) {
     if (elements.customizerSizesSection) elements.customizerSizesSection.style.display = 'block';
     if (elements.customizerSizesList) {
-      const basePriceLabel = (typeof t === 'function' ? t('val_base_price', 'السعر الأساسي') : 'السعر الأساسي');
       elements.customizerSizesList.innerHTML = displaySizes.map((s, idx) => {
         const effSzPrice = s.isVirtualBase ? 0 : ((Store.getEffectiveSizePrice) ? Store.getEffectiveSizePrice(p, s) : (s.price || 0));
+        const shownPrice = (s.isVirtualBase || effSzPrice <= 0) ? effBasePrice : effSzPrice;
         const sizeLabel = s.isVirtualBase
           ? ((typeof I18n !== 'undefined' && I18n.getLanguage && I18n.getLanguage() === 'en') ? 'Regular' : 'الحجم الأساسي')
           : (typeof window.getSizeName === 'function' ? window.getSizeName(s) : (typeof window.tr === 'function' ? window.tr(s.name) : s.name));
@@ -96,7 +96,7 @@ window.openCustomizer = function(productId, options = {}) {
             <div class="custom-radio-circle"></div>
             <span class="option-name">${sizeLabel}</span>
           </div>
-          <span class="option-price-extra font-num">${effSzPrice > 0 ? `+${effSzPrice} ${currency}` : basePriceLabel}</span>
+          <span class="option-price-extra font-num">${shownPrice} ${currency}</span>
         </div>
       `;
       }).join('');
@@ -174,9 +174,9 @@ function calculateCustomizerTotal() {
   const currency = (typeof window.getCurrency === 'function') ? window.getCurrency(s.currency) : (typeof window.t === 'function' ? window.t('currency', s.currency || "ج.م") : (s.currency || "ج.م"));
   let unitPrice = (Store.getEffectiveProductPrice) ? Store.getEffectiveProductPrice(customizerProduct) : customizerProduct.price;
 
-  if (customizerSelectedSize) {
+  if (customizerSelectedSize && !customizerSelectedSize.isVirtualBase) {
     const effSz = (Store.getEffectiveSizePrice) ? Store.getEffectiveSizePrice(customizerProduct, customizerSelectedSize) : (customizerSelectedSize.price || 0);
-    unitPrice += effSz;
+    if (effSz > 0) unitPrice = effSz;
   }
 
   customizerSelectedAddons.forEach(a => {
@@ -235,10 +235,10 @@ function initCustomizerEvents() {
       if (!customizerProduct) return;
 
       const effBase = (Store.getEffectiveProductPrice) ? Store.getEffectiveProductPrice(customizerProduct) : customizerProduct.price;
-      const effSz = (customizerSelectedSize && Store.getEffectiveSizePrice) ? Store.getEffectiveSizePrice(customizerProduct, customizerSelectedSize) : (customizerSelectedSize ? (customizerSelectedSize.price || 0) : 0);
+      const effSz = (customizerSelectedSize && !customizerSelectedSize.isVirtualBase && Store.getEffectiveSizePrice) ? Store.getEffectiveSizePrice(customizerProduct, customizerSelectedSize) : ((customizerSelectedSize && !customizerSelectedSize.isVirtualBase) ? (customizerSelectedSize.price || 0) : 0);
       const isTimed = !!(window.NicheEngine && NicheEngine.isTimedOfferActive(customizerProduct));
 
-      let unitPrice = effBase + effSz;
+      let unitPrice = (effSz > 0) ? effSz : effBase;
       customizerSelectedAddons.forEach(a => {
         unitPrice += (a.price || 0);
       });
