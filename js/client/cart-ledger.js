@@ -165,45 +165,14 @@ function handleReorderClick() {
 }
 
 
-// ── Smart Upselling / Pairing Engine ───────────────────────
-function renderSmartPairing(cart, prods, currency) {
-  if (!elements.cartSmartPairing || !elements.pairingItemsList) return;
-  if (cart.length === 0 || cart.length >= 4) {
+// ── Smart Upselling / Pairing Engine (Removed per user request) ──
+function renderSmartPairing() {
+  if (elements.cartSmartPairing) {
     elements.cartSmartPairing.style.display = 'none';
-    return;
   }
-
-  const cartIds = cart.map(i => i.productId || i.id);
-  const cartAvgPrice = cart.reduce((s, i) => s + (i.price || 0), 0) / (cart.length || 1);
-  // Suggest items not in cart: prefer lower-priced items (< 60% of cart avg), fallback to any non-cart visible items
-  let suggestions = prods.filter(p => p.visible !== false && !cartIds.includes(p.id) && p.price <= cartAvgPrice * 0.6);
-  if (suggestions.length < 2) {
-    // Fallback: any visible item not in cart
-    suggestions = prods.filter(p => p.visible !== false && !cartIds.includes(p.id));
+  if (elements.pairingItemsList) {
+    elements.pairingItemsList.innerHTML = '';
   }
-  suggestions = suggestions.slice(0, 4);
-
-  if (suggestions.length === 0) {
-    elements.cartSmartPairing.style.display = 'none';
-    return;
-  }
-
-  elements.cartSmartPairing.style.display = 'block';
-  elements.pairingItemsList.innerHTML = suggestions.map(p => {
-    const hasOptions = !!((p.sizes && p.sizes.length > 0) || (p.addons && p.addons.length > 0));
-    const clickHandler = hasOptions ? `handlePairingItemClick('${p.id}', event)` : `handlePairingAddItem('${p.id}', event)`;
-    const title = esc(typeof window.getProductName === 'function' ? window.getProductName(p) : (typeof window.tr === 'function' ? window.tr(p.name) : p.name));
-    return `
-      <div class="pairing-chip-card" onclick="${clickHandler}">
-        <img src="${p.image}" class="pairing-thumb" alt="${title}">
-        <div>
-          <div class="pairing-title">${title}</div>
-          <div class="pairing-price font-num">${p.price} ${currency}</div>
-        </div>
-        <button type="button" class="pairing-btn-add" title="${hasOptions ? 'خيارات وإضافة' : 'إضافة'}" onclick="${clickHandler}">+</button>
-      </div>
-    `;
-  }).join('');
 }
 
 window.handlePairingItemClick = function(productId, event) {
