@@ -117,7 +117,7 @@
 
   <link rel="stylesheet" href="css/order-tokens.css?v=203.1">
   <link rel="stylesheet" href="css/order-client.css?v=203.1">
-  <link rel="stylesheet" href="css/order-admin.css?v=203.4">
+  <link rel="stylesheet" href="css/order-admin.css?v=203.6">
 
   <script>
     // Instant zero-delay theme toggle available immediately on page paint
@@ -2020,7 +2020,10 @@
       <!-- Advanced Sizes Manager -->
       <div id="product-sizes-section" class="prod-subcard">
         <div class="prod-subcard-header">
-          <span class="prod-subcard-title">الأحجام والأوزان (اختياري)</span>
+          <div>
+            <span class="prod-subcard-title">الأحجام والأوزان الإضافية (اختياري)</span>
+            <div class="prod-subcard-hint">الحجم الأساسي يُضاف تلقائياً بسعر الصنف الأساسي — أضف هنا باقي الأحجام فقط (مثل: دبل، تريبل) مع فرق السعر.</div>
+          </div>
           <button type="button" id="btn-add-size-row" class="btn btn-ghost btn-sm prod-subcard-add-btn">إضافة حجم</button>
         </div>
         <div id="prod-sizes-list" class="prod-subcard-list"></div>
@@ -2029,9 +2032,23 @@
       <!-- Advanced Addons Manager -->
       <div id="product-addons-section" class="prod-subcard">
         <div class="prod-subcard-header">
-          <span class="prod-subcard-title">الإضافات المدفوعة (اختياري)</span>
-          <button type="button" id="btn-add-addon-row" class="btn btn-ghost btn-sm prod-subcard-add-btn">إضافة خيار إضافي</button>
+          <div>
+            <span class="prod-subcard-title">الإضافات المدفوعة (اختياري)</span>
+            <div class="prod-subcard-hint">يمكنك اختيار أصناف جاهزة من أي قسم بالمنيو مباشرة أو إضافة خيار يدوياً.</div>
+          </div>
+          <button type="button" id="btn-add-addon-row" class="btn btn-ghost btn-sm prod-subcard-add-btn">إضافة خيار يدوي</button>
         </div>
+
+        <div id="addon-category-picker-wrap" class="addon-cat-picker-wrap">
+          <div class="addon-cat-picker-bar">
+            <select id="addon-source-category-select" class="form-select addon-cat-select" onchange="renderAddonCategoryPickerItems(this.value)">
+              <option value="">اختر قسماً لجلب أصنافه كإضافات (مثل: الإضافات / المشروبات)</option>
+            </select>
+            <button type="button" id="btn-addon-import-all" class="btn btn-ghost btn-sm addon-cat-import-all" onclick="importAllAddonsFromCategory()" style="display:none;">إضافة الكل</button>
+          </div>
+          <div id="addon-category-items-picker" class="addon-cat-picker-grid" style="display:none;"></div>
+        </div>
+
         <div id="prod-addons-list" class="prod-subcard-list"></div>
       </div>
 
@@ -3024,13 +3041,13 @@
   <script src="js/admin/admin-auth.js?v=203.1"></script>
   <script src="js/admin/kitchen-orders.js?v=203.1"></script>
   <script src="js/admin/inventory-manager.js?v=203.1"></script>
-  <script src="js/admin/catalog-manager.js?v=203.1"></script>
+  <script src="js/admin/catalog-manager.js?v=203.6"></script></script>
   <script src="js/admin/category-manager.js?v=203.1"></script>
   <script src="js/admin/stories-manager.js?v=203.1"></script>
   <script src="js/admin/backup-restore.js?v=203.1"></script>
   <script src="js/core/qrcode.min.js?v=203.1"></script>
   <script src="js/admin/settings-manager.js?v=203.1"></script>
-  <script src="js/admin/pos-terminal.js?v=203.1"></script>
+  <script src="js/admin/pos-terminal.js?v=203.6"></script></script>
   <script src="js/admin/admin-push.js?v=203.1"></script>
   <script src="js/admin.js?v=203.1"></script>
   <script src="js/core/module-enforcer.js?v=203.1"></script>

@@ -33,7 +33,7 @@ function setupProductManagement() {
 
   if (adminElements.btnAddSizeRow) {
     adminElements.btnAddSizeRow.addEventListener('click', () => {
-      addSizeRow('', 0);
+      addSizeRow('', '');
       syncRecipeSizesUI();
     });
   }
@@ -863,6 +863,7 @@ function openProductModal(productId) {
     if (p.addons && p.addons.length > 0) {
       p.addons.forEach(a => addAddonRow(a.name, a.price));
     }
+    populateAddonSourceCategories();
 
     // Populate Recipe
     if (p.recipe) {
@@ -911,6 +912,7 @@ function openProductModal(productId) {
 
     syncRecipeSizesUI(null);
     syncRecipeAddonsUI(null);
+    populateAddonSourceCategories();
   }
 
   const prodRecipeSection = document.getElementById('product-recipe-section');
@@ -949,13 +951,14 @@ function closeProductModal(triggerHistoryBack = true, force = false) {
   }
 }
 
-function addSizeRow(name = '', price = 0) {
+function addSizeRow(name = '', price = '') {
   if (!adminElements.prodSizesList) return;
   const div = document.createElement('div');
   div.className = 'size-row-item prod-dynamic-row';
+  const safeVal = (price === '' || price === null || price === undefined) ? '' : price;
   div.innerHTML = `
-    <input type="text" class="form-input size-name-input" placeholder="اسم الحجم (مثال: سنجل / لارج)" value="${name}">
-    <input type="number" class="form-input font-num size-price-input" placeholder="+السعر" value="${price}" step="0.5">
+    <input type="text" class="form-input size-name-input" placeholder="حجم إضافي (مثال: دبل / تريبل)" value="${Store.escapeHtml ? Store.escapeHtml(name) : name}">
+    <input type="number" class="form-input font-num size-price-input" placeholder="+فرق السعر" value="${safeVal}" step="0.5">
     <button type="button" class="btn btn-ghost btn-sm prod-row-remove-btn" onclick="this.parentElement.remove(); syncRecipeSizesUI();" title="حذف الحجم"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
   `;
 
@@ -968,14 +971,144 @@ function addAddonRow(name = '', price = 10) {
   const div = document.createElement('div');
   div.className = 'addon-row-item prod-dynamic-row';
   div.innerHTML = `
-    <input type="text" class="form-input addon-name-input" placeholder="اسم الإضافة (مثال: جبنة زيادة)" value="${name}">
+    <input type="text" class="form-input addon-name-input" placeholder="اسم الإضافة (مثال: جبنة زيادة)" value="${Store.escapeHtml ? Store.escapeHtml(name) : name}">
     <input type="number" class="form-input font-num addon-price-input" placeholder="السعر" value="${price}" step="0.5">
-    <button type="button" class="btn btn-ghost btn-sm prod-row-remove-btn" onclick="this.parentElement.remove(); syncRecipeAddonsUI();" title="حذف الإضافة"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+    <button type="button" class="btn btn-ghost btn-sm prod-row-remove-btn" onclick="this.parentElement.remove(); syncRecipeAddonsUI(); syncAddonCategoryPickerBadges();" title="حذف الإضافة"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
   `;
 
-  div.querySelector('.addon-name-input').addEventListener('input', () => syncRecipeAddonsUI());
+  div.querySelector('.addon-name-input').addEventListener('input', () => {
+    syncRecipeAddonsUI();
+    syncAddonCategoryPickerBadges();
+  });
   adminElements.prodAddonsList.appendChild(div);
 }
+
+function populateAddonSourceCategories() {
+  const select = document.getElementById('addon-source-category-select');
+  const grid = document.getElementById('addon-category-items-picker');
+  const importBtn = document.getElementById('btn-addon-import-all');
+  if (!select) return;
+
+  const cats = (typeof Store !== 'undefined' && Store.getCategories) ? (Store.getCategories() || []) : [];
+  const options = ['<option value="">اختر قسماً لجلب أصنافه كإضافات (مثل: الإضافات / المشروبات)</option>'];
+  cats.forEach(c => {
+    const safe = Store.escapeHtml ? Store.escapeHtml(c) : c;
+    options.push(`<option value="${safe}">${safe}</option>`);
+  });
+  select.innerHTML = options.join('');
+  select.value = '';
+  if (grid) {
+    grid.innerHTML = '';
+    grid.style.display = 'none';
+  }
+  if (importBtn) importBtn.style.display = 'none';
+}
+
+function getCurrentAddonNamesSet() {
+  const names = new Set();
+  document.querySelectorAll('#prod-addons-list .addon-name-input').forEach(inp => {
+    const v = (inp.value || '').trim().toLowerCase();
+    if (v) names.add(v);
+  });
+  return names;
+}
+
+window.renderAddonCategoryPickerItems = function(categoryName) {
+  const grid = document.getElementById('addon-category-items-picker');
+  const importBtn = document.getElementById('btn-addon-import-all');
+  if (!grid) return;
+
+  const cat = (categoryName || '').trim();
+  if (!cat) {
+    grid.innerHTML = '';
+    grid.style.display = 'none';
+    if (importBtn) importBtn.style.display = 'none';
+    return;
+  }
+
+  const allProds = (typeof Store !== 'undefined' && Store.getProducts) ? (Store.getProducts() || []) : [];
+  const items = allProds.filter(p => p && p.category === cat && p.id !== currentEditingProductId);
+  if (items.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; font-size:11.5px; color:var(--text-muted); padding:8px;">لا توجد أصناف أخرى داخل هذا القسم.</div>';
+    grid.style.display = 'grid';
+    if (importBtn) importBtn.style.display = 'none';
+    return;
+  }
+
+  const currency = (Store.getSettings && Store.getSettings().currency) || 'ج.م';
+  const existingNames = getCurrentAddonNamesSet();
+  grid.innerHTML = items.map(p => {
+    const effPrice = (Store.getEffectiveProductPrice ? Store.getEffectiveProductPrice(p) : parseFloat(p.price)) || 0;
+    const isAdded = existingNames.has(String(p.name || '').trim().toLowerCase());
+    const safeName = Store.escapeHtml ? Store.escapeHtml(p.name || '') : (p.name || '');
+    return `
+      <button type="button" class="addon-cat-chip ${isAdded ? 'added' : ''}" data-addon-prod-name="${safeName}" onclick="toggleAddonFromCategoryItem('${String(p.id).replace(/'/g, "\\'")}')">
+        <span class="addon-cat-chip-name">${isAdded ? '✓ ' : '+ '}${safeName}</span>
+        <span class="addon-cat-chip-price font-num">${effPrice} ${currency}</span>
+      </button>
+    `;
+  }).join('');
+  grid.style.display = 'grid';
+  if (importBtn) importBtn.style.display = 'inline-flex';
+};
+
+window.syncAddonCategoryPickerBadges = function() {
+  const existingNames = getCurrentAddonNamesSet();
+  document.querySelectorAll('#addon-category-items-picker .addon-cat-chip').forEach(btn => {
+    const rawName = btn.getAttribute('data-addon-prod-name') || '';
+    const isAdded = existingNames.has(rawName.trim().toLowerCase());
+    btn.classList.toggle('added', isAdded);
+    const nameEl = btn.querySelector('.addon-cat-chip-name');
+    if (nameEl) nameEl.textContent = (isAdded ? '✓ ' : '+ ') + rawName;
+  });
+};
+
+window.toggleAddonFromCategoryItem = function(productId) {
+  const allProds = (typeof Store !== 'undefined' && Store.getProducts) ? (Store.getProducts() || []) : [];
+  const p = allProds.find(item => item.id === productId);
+  if (!p) return;
+
+  const targetName = String(p.name || '').trim();
+  const targetKey = targetName.toLowerCase();
+  const rows = Array.from(document.querySelectorAll('#prod-addons-list .addon-row-item'));
+  const existingRow = rows.find(row => (row.querySelector('.addon-name-input')?.value || '').trim().toLowerCase() === targetKey);
+
+  if (existingRow) {
+    existingRow.remove();
+  } else {
+    const effPrice = (Store.getEffectiveProductPrice ? Store.getEffectiveProductPrice(p) : parseFloat(p.price)) || 0;
+    addAddonRow(targetName, effPrice);
+  }
+  syncRecipeAddonsUI();
+  syncAddonCategoryPickerBadges();
+};
+
+window.importAllAddonsFromCategory = function() {
+  const select = document.getElementById('addon-source-category-select');
+  const cat = (select?.value || '').trim();
+  if (!cat) return;
+
+  const allProds = (typeof Store !== 'undefined' && Store.getProducts) ? (Store.getProducts() || []) : [];
+  const items = allProds.filter(p => p && p.category === cat && p.id !== currentEditingProductId);
+  const existingNames = getCurrentAddonNamesSet();
+  let addedCount = 0;
+
+  items.forEach(p => {
+    const name = String(p.name || '').trim();
+    const key = name.toLowerCase();
+    if (!name || existingNames.has(key)) return;
+    const effPrice = (Store.getEffectiveProductPrice ? Store.getEffectiveProductPrice(p) : parseFloat(p.price)) || 0;
+    addAddonRow(name, effPrice);
+    existingNames.add(key);
+    addedCount++;
+  });
+
+  syncRecipeAddonsUI();
+  syncAddonCategoryPickerBadges();
+  if (typeof showToastNotification === 'function') {
+    showToastNotification(addedCount > 0 ? `تمت إضافة ${addedCount} خيار من قسم "${cat}"` : 'جميع أصناف هذا القسم مضافة بالفعل', addedCount > 0 ? 'success' : 'info');
+  }
+};
 
 async function saveProductForm() {
   const submitBtn = adminElements.productForm ? adminElements.productForm.querySelector('button[type="submit"]') : null;

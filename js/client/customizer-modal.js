@@ -10,6 +10,17 @@ let customizerQty = 1;
 let customizerOpenedFromCart = false;
 
 
+function getDisplaySizes(product) {
+  const rawSizes = Array.isArray(product && product.sizes) ? product.sizes : [];
+  if (rawSizes.length === 0) return [];
+  const hasExplicitBase = rawSizes.some(s => (parseFloat(s.price) || 0) === 0);
+  if (hasExplicitBase) return rawSizes;
+  return [
+    { id: '__base__', name: 'الحجم الأساسي', name_en: 'Regular', price: 0, isVirtualBase: true },
+    ...rawSizes
+  ];
+}
+
 // ── Advanced Item Customizer Modal ─────────────────────────
 window.openCustomizer = function(productId, options = {}) {
   if (typeof checkOrderingPaused === 'function' && checkOrderingPaused()) return;
@@ -17,9 +28,10 @@ window.openCustomizer = function(productId, options = {}) {
   const p = prods.find(item => item.id === productId);
   if (!p) return;
 
+  const displaySizes = getDisplaySizes(p);
   customizerOpenedFromCart = !!(options && options.fromCart) || !!(elements.cartDrawer && elements.cartDrawer.classList.contains('open'));
   customizerProduct = p;
-  customizerSelectedSize = p.sizes && p.sizes.length > 0 ? p.sizes[0] : null;
+  customizerSelectedSize = displaySizes.length > 0 ? displaySizes[0] : null;
   customizerSelectedAddons = [];
   customizerQty = 1;
 
@@ -68,18 +80,21 @@ window.openCustomizer = function(productId, options = {}) {
     }
   }
 
-  // Render Sizes
-  if (p.sizes && p.sizes.length > 0) {
+  // Render Sizes (includes implicit base size when restaurant only added extra sizes)
+  if (displaySizes.length > 0) {
     if (elements.customizerSizesSection) elements.customizerSizesSection.style.display = 'block';
     if (elements.customizerSizesList) {
       const basePriceLabel = (typeof t === 'function' ? t('val_base_price', 'السعر الأساسي') : 'السعر الأساسي');
-      elements.customizerSizesList.innerHTML = p.sizes.map((s, idx) => {
-        const effSzPrice = (Store.getEffectiveSizePrice) ? Store.getEffectiveSizePrice(p, s) : (s.price || 0);
+      elements.customizerSizesList.innerHTML = displaySizes.map((s, idx) => {
+        const effSzPrice = s.isVirtualBase ? 0 : ((Store.getEffectiveSizePrice) ? Store.getEffectiveSizePrice(p, s) : (s.price || 0));
+        const sizeLabel = s.isVirtualBase
+          ? ((typeof I18n !== 'undefined' && I18n.getLanguage && I18n.getLanguage() === 'en') ? 'Regular' : 'الحجم الأساسي')
+          : (typeof window.getSizeName === 'function' ? window.getSizeName(s) : (typeof window.tr === 'function' ? window.tr(s.name) : s.name));
         return `
         <div class="customizer-option-card ${idx === 0 ? 'selected' : ''}" onclick="selectCustomizerSize('${s.id || s.name || idx}')" data-size-id="${s.id || ''}" data-size-name="${s.name || ''}" data-size-idx="${idx}">
           <div class="option-left-wrap">
             <div class="custom-radio-circle"></div>
-            <span class="option-name">${(typeof window.getSizeName === 'function' ? window.getSizeName(s) : (typeof window.tr === 'function' ? window.tr(s.name) : s.name))}</span>
+            <span class="option-name">${sizeLabel}</span>
           </div>
           <span class="option-price-extra font-num">${effSzPrice > 0 ? `+${effSzPrice} ${currency}` : basePriceLabel}</span>
         </div>
@@ -119,7 +134,8 @@ window.openCustomizer = function(productId, options = {}) {
 
 window.selectCustomizerSize = function(sizeIdentifier) {
   if (!customizerProduct || !customizerProduct.sizes) return;
-  customizerSelectedSize = customizerProduct.sizes.find((s, idx) => (s.id && s.id === sizeIdentifier) || s.name === sizeIdentifier || String(idx) === String(sizeIdentifier));
+  const displaySizes = getDisplaySizes(customizerProduct);
+  customizerSelectedSize = displaySizes.find((s, idx) => (s.id && s.id === sizeIdentifier) || s.name === sizeIdentifier || String(idx) === String(sizeIdentifier));
   
   const cards = document.querySelectorAll('#customizer-sizes-list .customizer-option-card');
   cards.forEach((card, idx) => {
@@ -248,7 +264,7 @@ function initCustomizerEvents() {
         image: (customizerProduct.image && typeof customizerProduct.image === 'string' && !customizerProduct.image.startsWith('data:')) ? customizerProduct.image : '',
         category: customizerProduct.category,
         category_en: customizerProduct.category_en || (typeof window.tr === 'function' ? window.tr(customizerProduct.category) : ''),
-        selectedSize: customizerSelectedSize ? { 
+        selectedSize: (customizerSelectedSize && !customizerSelectedSize.isVirtualBase) ? { 
           ...customizerSelectedSize,
           price: effSz,
           name_en: customizerSelectedSize.name_en || (typeof window.tr === 'function' ? window.tr(customizerSelectedSize.name) : '')

@@ -213,9 +213,17 @@ window.handlePOSProductClick = function(productId) {
   }
 };
 
+function getPOSDisplaySizes(prod) {
+  const rawSizes = Array.isArray(prod && prod.sizes) ? prod.sizes : [];
+  if (rawSizes.length === 0) return [];
+  if (rawSizes.some(s => (parseFloat(s.price) || 0) === 0)) return rawSizes;
+  return [{ id: '__base__', name: 'الحجم الأساسي', name_en: 'Regular', price: 0, isVirtualBase: true }, ...rawSizes];
+}
+
 window.openPOSItemModal = function(prod) {
+  const displaySizes = getPOSDisplaySizes(prod);
   posModalProduct = prod;
-  posModalSelectedSize = (prod.sizes && prod.sizes.length > 0) ? prod.sizes[0] : null;
+  posModalSelectedSize = displaySizes.length > 0 ? displaySizes[0] : null;
   posModalSelectedAddons = [];
 
   const modal = document.getElementById('pos-item-modal');
@@ -230,12 +238,12 @@ window.openPOSItemModal = function(prod) {
   let html = '';
 
   // Sizes Section
-  if (prod.sizes && prod.sizes.length > 0) {
+  if (displaySizes.length > 0) {
     html += `
       <div style="margin-bottom:14px;">
         <div style="font-size:12px; font-weight:800; color:var(--text-main); margin-bottom:8px;">اختر الحجم:</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:8px;">
-          ${prod.sizes.map((s, idx) => {
+          ${displaySizes.map((s, idx) => {
             const sizeModifier = parseFloat(s.price) || 0;
             const sizeTotalPrice = basePrice > 0 ? (basePrice + sizeModifier) : sizeModifier;
             return `
@@ -294,10 +302,12 @@ window.closePOSItemModal = function() {
 };
 
 window.selectPOSModalSize = function(sizeIdx) {
-  if (!posModalProduct || !posModalProduct.sizes) return;
-  posModalSelectedSize = posModalProduct.sizes[sizeIdx];
+  if (!posModalProduct) return;
+  const displaySizes = getPOSDisplaySizes(posModalProduct);
+  if (!displaySizes.length) return;
+  posModalSelectedSize = displaySizes[sizeIdx];
 
-  posModalProduct.sizes.forEach((_, idx) => {
+  displaySizes.forEach((_, idx) => {
     const el = document.getElementById(`pos-size-opt-${idx}`);
     if (el) {
       if (idx === sizeIdx) {
@@ -342,7 +352,7 @@ window.confirmPOSItemCustomization = function() {
     name: posModalProduct.name,
     price: finalPrice,
     qty: 1,
-    selectedSize: posModalSelectedSize ? { ...posModalSelectedSize } : null,
+    selectedSize: (posModalSelectedSize && !posModalSelectedSize.isVirtualBase) ? { ...posModalSelectedSize } : null,
     selectedAddons: [...posModalSelectedAddons],
     notes: note
   });

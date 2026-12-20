@@ -5017,6 +5017,108 @@ html[dir="ltr"] .admin-drawer.open {
   margin-top: 3px;
 }
 
+#product-modal .prod-subcard-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+#product-modal .addon-cat-picker-wrap {
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+}
+
+#product-modal .addon-cat-picker-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#product-modal .addon-cat-select {
+  flex: 1 1 200px;
+  min-width: 0;
+  height: 36px !important;
+  min-height: 36px !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  padding: 0 10px !important;
+}
+
+#product-modal .addon-cat-import-all {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  color: var(--primary) !important;
+  border: 1px solid var(--primary) !important;
+  background: var(--primary-subtle) !important;
+  border-radius: 8px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#product-modal .addon-cat-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 7px;
+  margin-top: 10px;
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+#product-modal .addon-cat-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  color: var(--text-main);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: right;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+#product-modal .addon-cat-chip:hover {
+  border-color: var(--primary);
+}
+
+#product-modal .addon-cat-chip:active {
+  transform: scale(0.97);
+}
+
+#product-modal .addon-cat-chip.added {
+  background: var(--primary-subtle);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+#product-modal .addon-cat-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#product-modal .addon-cat-chip-price {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
 #product-modal .prod-subcard-add-btn {
   height: 34px !important;
   min-height: 34px !important;
