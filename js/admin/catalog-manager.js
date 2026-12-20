@@ -689,6 +689,17 @@ window.addRecipeSizeRow = function(sizeName, materialId = '', amount = '') {
   wrap.appendChild(div);
 };
 
+function findMenuProductWithOwnRecipe(addonName) {
+  const key = String(addonName || '').trim().toLowerCase();
+  if (!key || typeof Store === 'undefined' || !Store.getProducts) return null;
+  const allProds = Store.getProducts() || [];
+  return allProds.find(p => {
+    if (!p || p.id === currentEditingProductId) return false;
+    const pKey = String(p.name || '').trim().toLowerCase();
+    return pKey === key && p.recipe && Array.isArray(p.recipe.base) && p.recipe.base.length > 0;
+  }) || null;
+}
+
 function syncRecipeAddonsUI(savedAddonsRecipe = null) {
   const container = document.getElementById('prod-recipe-addons-list');
   if (!container) return;
@@ -717,11 +728,23 @@ function syncRecipeAddonsUI(savedAddonsRecipe = null) {
   }
 
   container.innerHTML = '';
+  const inheritedNames = [];
+  let manualBlockCount = 0;
 
   addonRows.forEach(ar => {
     const name = (ar.querySelector('.addon-name-input')?.value || '').trim();
     if (!name) return;
 
+    const existing = currentValues[name] || [];
+    const linkedProdWithRecipe = findMenuProductWithOwnRecipe(name);
+    // If this addon is already a menu product with its own recipe/ingredients saved,
+    // hide it here so the restaurant doesn't have to re-enter the same ingredients again.
+    if (linkedProdWithRecipe && existing.length === 0) {
+      inheritedNames.push(name);
+      return;
+    }
+
+    manualBlockCount++;
     const block = document.createElement('div');
     block.className = 'recipe-addon-block';
     block.setAttribute('data-addon-name', name);
@@ -740,11 +763,19 @@ function syncRecipeAddonsUI(savedAddonsRecipe = null) {
 
     container.appendChild(block);
 
-    const existing = currentValues[name] || [];
     if (existing.length > 0) {
       existing.forEach(r => addRecipeAddonRow(name, r.materialId, r.amount));
     }
   });
+
+  if (inheritedNames.length > 0) {
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:11px; color:var(--success); background:var(--success-subtle); border:1px solid rgba(22,163,74,0.25); border-radius:8px; padding:7px 10px; font-weight:700; line-height:1.45;';
+    note.textContent = `✓ ${inheritedNames.length} إضافة لها مقادير محفوظة مسبقاً عند صنفها الأصلي (${inheritedNames.join('، ')}) ولن تحتاج لإضافتها هنا.`;
+    container.appendChild(note);
+  } else if (manualBlockCount === 0) {
+    container.innerHTML = `<div style="font-size:11px; color:var(--text-muted); font-style:italic;">لم يتم تحديد إضافات لهذا الصنف.</div>`;
+  }
 }
 
 window.addRecipeAddonRow = function(addonName, materialId = '', amount = '') {
@@ -1023,6 +1054,7 @@ window.renderAddonCategoryPickerItems = function(categoryName) {
     grid.innerHTML = '';
     grid.style.display = 'none';
     if (importBtn) importBtn.style.display = 'none';
+    syncAddonCategoryPickerBadges();
     return;
   }
 
@@ -1032,6 +1064,7 @@ window.renderAddonCategoryPickerItems = function(categoryName) {
     grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; font-size:11.5px; color:var(--text-muted); padding:8px;">لا توجد أصناف أخرى داخل هذا القسم.</div>';
     grid.style.display = 'grid';
     if (importBtn) importBtn.style.display = 'none';
+    syncAddonCategoryPickerBadges();
     return;
   }
 
@@ -1050,16 +1083,30 @@ window.renderAddonCategoryPickerItems = function(categoryName) {
   }).join('');
   grid.style.display = 'grid';
   if (importBtn) importBtn.style.display = 'inline-flex';
+  syncAddonCategoryPickerBadges();
 };
 
 window.syncAddonCategoryPickerBadges = function() {
   const existingNames = getCurrentAddonNamesSet();
+  const visiblePickerNames = new Set();
+  const grid = document.getElementById('addon-category-items-picker');
+  const isPickerOpen = grid && grid.style.display !== 'none';
+
   document.querySelectorAll('#addon-category-items-picker .addon-cat-chip').forEach(btn => {
     const rawName = btn.getAttribute('data-addon-prod-name') || '';
-    const isAdded = existingNames.has(rawName.trim().toLowerCase());
+    const key = rawName.trim().toLowerCase();
+    if (isPickerOpen && key) visiblePickerNames.add(key);
+    const isAdded = existingNames.has(key);
     btn.classList.toggle('added', isAdded);
     const nameEl = btn.querySelector('.addon-cat-chip-name');
     if (nameEl) nameEl.textContent = (isAdded ? '✓ ' : '+ ') + rawName;
+  });
+
+  // Hide rows underneath that are already visibly checked in the open category picker above (avoids duplicate display)
+  document.querySelectorAll('#prod-addons-list .addon-row-item').forEach(row => {
+    const rowKey = (row.querySelector('.addon-name-input')?.value || '').trim().toLowerCase();
+    const shouldHideDup = isPickerOpen && rowKey && visiblePickerNames.has(rowKey);
+    row.classList.toggle('addon-row-synced-hidden', Boolean(shouldHideDup));
   });
 };
 

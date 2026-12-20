@@ -5119,6 +5119,10 @@ html[dir="ltr"] .admin-drawer.open {
   color: var(--primary);
 }
 
+#product-modal .addon-row-synced-hidden {
+  display: none !important;
+}
+
 #product-modal .prod-subcard-add-btn {
   height: 34px !important;
   min-height: 34px !important;
