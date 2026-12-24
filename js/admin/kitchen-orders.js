@@ -1620,14 +1620,8 @@ window.renderOrdersList = function(orders = null) {
             </span>
           </div>
 
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-start; width:100%;">
             ${nextActionBtnHtml}
-
-            <!-- Instant Thermal Print Button -->
-            <button type="button" class="btn btn-ghost btn-sm" onclick="printOrderReceipt('${safeOrderId}')" style="padding:5px 9px; font-size:11px; font-weight:800; border:1px solid var(--border); color:var(--text-main); background:var(--surface-raised); display:inline-flex; align-items:center; gap:4px;" title="طباعة بون الفاتورة الحرارية">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
-              <span>طباعة</span>
-            </button>
 
             <!-- Custom Status Sheet Trigger -->
             <button type="button" class="order-status-trigger-btn font-num" style="background:${statusBadge.bg}; color:${statusBadge.color}; border:1px solid ${statusBadge.borderColor}; display:inline-flex; align-items:center; gap:4px;" onclick="openStatusSheet('${safeOrderId}', '${status}')">
@@ -1636,8 +1630,14 @@ window.renderOrdersList = function(orders = null) {
               <span style="font-size:10px; margin-right:2px; opacity:0.8;">▾</span>
             </button>
 
+            <!-- Instant Thermal Print Button -->
+            <button type="button" class="btn btn-ghost btn-sm" onclick="printOrderReceipt('${safeOrderId}')" style="padding:5px 9px; font-size:11px; font-weight:800; border:1px solid var(--border); color:var(--text-main); background:var(--surface-raised); display:inline-flex; align-items:center; gap:4px;" title="طباعة بون الفاتورة الحرارية">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+              <span>طباعة</span>
+            </button>
+
             <!-- Delete Button -->
-            <button type="button" class="btn-order-delete-chic" onclick="confirmDeleteOrder('${safeOrderId}')" title="حذف هذا الطلب نهائياً" aria-label="حذف الطلب">
+            <button type="button" class="btn-order-delete-chic" onclick="confirmDeleteOrder('${safeOrderId}')" style="margin-right:auto;" title="حذف هذا الطلب نهائياً" aria-label="حذف الطلب">
               <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1665,7 +1665,7 @@ window.renderOrdersList = function(orders = null) {
                 ${buildCustomerAvatarHtml(o.customer, 42)}
                 <div style="flex:1; min-width:0;">
                   <div style="font-size:14px; font-weight:900; color:var(--text-main); word-break:break-word; line-height:1.25;">${esc(o.customer?.name || 'عميل')}</div>
-                  <div style="font-size:10.5px; font-weight:700; color:var(--primary); margin-top:2px;">عرض ملف العميل وسجل طلباته ←</div>
+                  <div style="font-size:10.5px; font-weight:700; color:var(--primary); margin-top:2px;">عرض ملف العميل ←</div>
                 </div>
               </button>
 
@@ -1933,12 +1933,12 @@ window.renderInvoicesArchive = function(orders = null) {
 
             <!-- Reopen to Kitchen / Active Queue Button -->
             <button type="button" class="btn btn-ghost btn-sm" onclick="reopenOrderToKitchen('${cleanId}')" style="padding:5px 9px; font-size:11px; font-weight:800; border:1px solid var(--border); color:var(--text-main); background:var(--surface-raised); display:inline-flex; align-items:center; gap:4px;" title="${(window.NicheEngine && NicheEngine.isStoreMode()) ? 'إعادة فتح الطلب وإرجاعه لقائمة الطلبات النشطة' : 'إعادة فتح الطلب وإرجاعه لشاشة المطبخ النشطة'}">
-              <span>↩️</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
               <span>${(window.NicheEngine && NicheEngine.isStoreMode()) ? 'إعادة للتجهيز' : 'إعادة للمطبخ'}</span>
             </button>
 
             <!-- Delete Button -->
-            <button type="button" class="btn-order-delete-chic" onclick="confirmDeleteOrder('${cleanId}')" title="حذف الفاتورة نهائياً من الأرشيف" aria-label="حذف الفاتورة">
+            <button type="button" class="btn-order-delete-chic" onclick="confirmDeleteOrder('${cleanId}')" style="margin-right:auto;" title="حذف الفاتورة نهائياً من الأرشيف" aria-label="حذف الفاتورة">
               <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>

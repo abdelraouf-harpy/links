@@ -811,13 +811,17 @@
   padding-bottom: 10px;
 }
 .order-id-chip {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 900;
   background: var(--primary);
   color: var(--text-on-primary);
-  padding: 3px 9px;
-  border-radius: 6px;
-  letter-spacing: 0.5px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  letter-spacing: 0.4px;
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  white-space: nowrap;
 }
 .order-time-chip {
   font-size: 11.5px;
@@ -3363,8 +3367,9 @@ html[dir="ltr"] .admin-drawer.open {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
+  justify-content: flex-start !important;
+  gap: 11px;
+  padding: 11px 13px;
   border-radius: 12px;
   background: transparent;
   border: 1px solid transparent;
@@ -3372,10 +3377,11 @@ html[dir="ltr"] .admin-drawer.open {
   font-family: inherit;
   font-size: 0.88rem;
   font-weight: 700;
-  text-align: right;
+  text-align: right !important;
   cursor: pointer;
   transition: all 0.18s ease;
   user-select: none;
+  box-sizing: border-box;
 }
 .admin-drawer-nav .admin-tab-btn svg {
   width: 18px;
@@ -3385,7 +3391,9 @@ html[dir="ltr"] .admin-drawer.open {
   transition: transform 0.18s ease;
 }
 .admin-drawer-nav .admin-tab-btn .tab-label {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3393,11 +3401,22 @@ html[dir="ltr"] .admin-drawer.open {
 .admin-drawer-nav .admin-tab-btn .tab-badge {
   background: var(--primary);
   color: var(--text-on-primary);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 10px;
-  margin-right: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+  margin-right: 0;
+}
+.admin-drawer-nav .admin-tab-btn.active .tab-badge {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
 }
 .admin-drawer-nav .admin-tab-btn .tab-badge.badge-warning {
   background: var(--warning);
