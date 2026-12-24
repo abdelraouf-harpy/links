@@ -1606,135 +1606,120 @@ window.renderOrdersList = function(orders = null) {
     return `
       <div class="order-card-pro" data-order-id="${esc(safeOrderId)}">
         
-        <!-- Header: Top Row (Order ID, Type & Top-Corner Delete X) + Workflow Actions -->
+        <!-- 1. Top Row: Customer Info + Profile Button + Delete X on the far left -->
+        ${(() => {
+          const s = getCustomerOrderSummary(o.customer?.phone, o.customer?.name);
+          const resolvedCustomer = { ...(o.customer || {}), avatar: (o.customer && o.customer.avatar) || s.latestAvatar };
+          const badgeHtml = s.totalOrders
+            ? `<span style="font-size:10px;font-weight:800;padding:1.5px 7px;border-radius:999px;background:${s.tierBg};color:${s.tierColor};white-space:nowrap;">${s.tierLabel} • ${s.totalOrders}</span>`
+            : '';
+          return `
+            <div class="order-card-customer-bar">
+              <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:transparent;border:none;padding:0;margin:0;text-align:right;cursor:pointer;color:inherit;">
+                ${buildCustomerAvatarHtml(resolvedCustomer, 42)}
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:14px;font-weight:900;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(o.customer?.name || 'عميل')}</div>
+                  ${badgeHtml ? `<div style="margin-top:3px;">${badgeHtml}</div>` : ''}
+                </div>
+              </button>
+              <div class="order-card-customer-actions">
+                <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex-shrink:0;padding:5px 11px;border-radius:8px;background:var(--primary-subtle);border:1px solid var(--border-highlight, rgba(249,115,22,0.28));color:var(--primary);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">
+                  ملف العميل
+                </button>
+                <button type="button" class="btn-order-delete-chic" onclick="confirmDeleteOrder('${safeOrderId}')" title="حذف هذا الطلب نهائياً" aria-label="حذف الطلب">
+                  <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        })()}
+
+        <!-- 2. Order Meta & Status Controls -->
         <div class="order-card-header-row">
           <div class="order-card-top-bar">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0;">
               <span class="order-id-chip font-num">${esc(safeOrderId)}</span>
               <span class="order-type-tag ${fInfo.tagClass}">${fInfo.badgeText}</span>
             </div>
-
-            <!-- Delete Button (Pinned Top) -->
-            <button type="button" class="btn-order-delete-chic" onclick="confirmDeleteOrder('${safeOrderId}')" title="حذف هذا الطلب نهائياً" aria-label="حذف الطلب">
-              <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-          </div>
-
-          <div class="order-card-actions-bar">
-            ${nextActionBtnHtml}
-
-            <!-- Custom Status Sheet Trigger -->
             <button type="button" class="order-status-trigger-btn font-num" style="background:${statusBadge.bg}; color:${statusBadge.color}; border:1px solid ${statusBadge.borderColor}; display:inline-flex; align-items:center; gap:4px;" onclick="openStatusSheet('${safeOrderId}', '${status}')">
               ${statusBadge.icon}
               <span>${statusBadge.text}</span>
               <span style="font-size:10px; margin-right:2px; opacity:0.8;">▾</span>
             </button>
           </div>
+          ${nextActionBtnHtml ? `<div class="order-card-actions-bar">${nextActionBtnHtml}</div>` : ''}
         </div>
 
-        <!-- Body: Responsive Columns (Customer Details & Items Summary) -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; width:100%; box-sizing:border-box;">
-          
-          <!-- Column 1: Customer & Delivery Info -->
-          <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
-            <div>
-              ${(() => {
-                const s = getCustomerOrderSummary(o.customer?.phone, o.customer?.name);
-                const resolvedCustomer = { ...(o.customer || {}), avatar: (o.customer && o.customer.avatar) || s.latestAvatar };
-                const badgeHtml = s.totalOrders
-                  ? `<span style="font-size:10px;font-weight:800;padding:1.5px 7px;border-radius:999px;background:${s.tierBg};color:${s.tierColor};white-space:nowrap;">${s.tierLabel} • ${s.totalOrders}</span>`
-                  : '';
-                return `
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--border);">
-                    <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:transparent;border:none;padding:0;margin:0;text-align:right;cursor:pointer;color:inherit;">
-                      ${buildCustomerAvatarHtml(resolvedCustomer, 42)}
-                      <div style="flex:1;min-width:0;">
-                        <div style="font-size:14px;font-weight:900;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(o.customer?.name || 'عميل')}</div>
-                        ${badgeHtml ? `<div style="margin-top:3px;">${badgeHtml}</div>` : ''}
-                      </div>
-                    </button>
-                    <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex-shrink:0;padding:5px 11px;border-radius:8px;background:var(--primary-subtle);border:1px solid var(--border-highlight, rgba(249,115,22,0.28));color:var(--primary);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">
-                      ملف العميل
-                    </button>
-                  </div>
-                `;
-              })()}
+        <!-- 3. Address & Notes -->
+        <div class="order-card-address-box">
+          <span style="font-weight:800; color:var(--text-main);">العنوان: </span>
+          ${esc(o.customer?.address || 'استلام من المطعم')}
+          ${o.customer?.notes ? `
+            <div style="font-size:11.5px; color:var(--text-main); background:var(--warning-subtle); border:1px dashed var(--warning); padding:6px 10px; border-radius:6px; margin-top:8px; word-break:break-word;">
+              <span style="font-weight:800; color:var(--warning);">ملاحظات: </span>
+              ${esc(o.customer.notes)}
+            </div>
+          ` : ''}
+        </div>
 
-              <div style="font-size:12px; color:var(--text-body); line-height:1.45; margin-bottom:6px; background:var(--surface-raised); padding:6px 10px; border-radius:6px; word-break:break-word;">
-                <span style="font-weight:800; color:var(--text-main);">العنوان: </span>
-                ${esc(o.customer?.address || 'استلام من المطعم')}
+        <!-- 4. Order Items, Delivery Fee, Total & Payment Method -->
+        <div class="order-card-items-box">
+          <div>
+            <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:6px; display:flex; align-items:center; gap:5px;">
+              محتويات الطلب:
+            </div>
+            <div style="max-height:170px; overflow-y:auto; padding-right:2px;">
+              ${itemsHtml}
+            </div>
+          </div>
+
+          <div style="padding-top:8px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+            <!-- Delivery Fee (Before Total) -->
+            ${(parseFloat(o.deliveryFee) > 0 || o.deliveryZone) ? `
+              <div style="font-size:11.5px; color:var(--primary); background:var(--primary-subtle); padding:5px 9px; border-radius:6px; font-weight:800; display:flex; align-items:center; justify-content:space-between;">
+                <span>خدمة التوصيل (${esc(o.deliveryZone || 'السعر الموحد')}):</span>
+                <span class="font-num">+${(parseFloat(o.deliveryFee) || 0).toFixed(2)} ${currency}</span>
               </div>
+            ` : ''}
 
-              ${(parseFloat(o.deliveryFee) > 0 || o.deliveryZone) ? `
-                <div style="font-size:11.5px; color:var(--primary); background:var(--primary-subtle); padding:4px 8px; border-radius:6px; margin-bottom:6px; font-weight:800; display:flex; align-items:center; justify-content:space-between;">
-                  <span>خدمة التوصيل (${esc(o.deliveryZone || 'السعر الموحد')}):</span>
-                  <span class="font-num">+${(parseFloat(o.deliveryFee) || 0).toFixed(2)} ${currency}</span>
-                </div>
-              ` : ''}
-
-              ${o.customer?.notes ? `
-                <div style="font-size:11.5px; color:var(--text-main); background:var(--warning-subtle); border:1px dashed var(--warning); padding:6px 10px; border-radius:6px; margin-top:4px; word-break:break-word;">
-                  <span style="font-weight:800; color:var(--warning);">ملاحظات: </span>
-                  ${esc(o.customer.notes)}
-                </div>
-              ` : ''}
+            <!-- Total Summary Row -->
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12.5px; font-weight:800; color:var(--text-muted);">المبلغ المطلوب:</span>
+              <span class="font-num" style="font-size:16px; font-weight:900; color:var(--primary);">
+                ${(parseFloat(o.finalTotal) || 0).toFixed(2)} ${currency}
+              </span>
             </div>
 
-            <!-- Payment Info Badge -->
-            <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <!-- Payment Method (After Total, Between Total & Print) -->
+            <div class="order-card-payment-row">
               <span style="font-size:11.5px; font-weight:800; color:var(--text-muted);">طريقة الدفع:</span>
-              <span style="font-size:11.5px; font-weight:800; padding:3px 8px; border-radius:6px; ${isWalletPayment ? 'background:var(--info-subtle); color:var(--info);' : 'background:var(--success-subtle); color:var(--success);'}">
+              <span style="font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:6px; ${isWalletPayment ? 'background:var(--info-subtle); color:var(--info);' : 'background:var(--success-subtle); color:var(--success);'}">
                 ${isWalletPayment ? 'فودافون كاش / إنستاباي' : 'نقداً عند الاستلام (COD)'}
               </span>
             </div>
-          </div>
 
-          <!-- Column 2: Order Items & Total -->
-          <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
-            <div>
-              <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:6px; display:flex; align-items:center; gap:5px;">
-                محتويات الطلب:
-              </div>
-
-              <div style="max-height:150px; overflow-y:auto; padding-right:2px;">
-                ${itemsHtml}
-              </div>
-            </div>
-
-            <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border);">
-              <!-- Total summary row -->
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:12.5px; font-weight:800; color:var(--text-muted);">المبلغ المطلوب:</span>
-                <span class="font-num" style="font-size:16px; font-weight:900; color:var(--primary);">
-                  ${(parseFloat(o.finalTotal) || 0).toFixed(2)} ${currency}
-                </span>
-              </div>
-
-              <!-- Payment Receipt interactive widget if uploaded -->
-              ${o.receiptUrl ? `
-                <div style="margin-top:8px; background:var(--surface-raised); border:1px solid var(--border); border-radius:6px; padding:6px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                  <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-                    <img src="${o.receiptUrl}" alt="Receipt" style="width:36px; height:36px; border-radius:4px; object-fit:cover; border:1px solid var(--border); cursor:pointer; flex-shrink:0;" onclick="openReceiptModalByOrderId('${o.id || o.orderId}')">
-                    <div style="min-width:0;">
-                      <div style="font-size:11px; font-weight:800; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">إيصال التحويل</div>
-                      <div style="font-size:10px; color:var(--accent-wa); font-weight:700;">تم الرفع</div>
-                    </div>
+            <!-- Payment Receipt interactive widget if uploaded -->
+            ${o.receiptUrl ? `
+              <div style="background:var(--surface-raised); border:1px solid var(--border); border-radius:6px; padding:6px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                  <img src="${o.receiptUrl}" alt="Receipt" style="width:36px; height:36px; border-radius:4px; object-fit:cover; border:1px solid var(--border); cursor:pointer; flex-shrink:0;" onclick="openReceiptModalByOrderId('${o.id || o.orderId}')">
+                  <div style="min-width:0;">
+                    <div style="font-size:11px; font-weight:800; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">إيصال التحويل</div>
+                    <div style="font-size:10px; color:var(--accent-wa); font-weight:700;">تم الرفع</div>
                   </div>
-                  <button type="button" class="btn btn-primary btn-sm" onclick="openReceiptModalByOrderId('${o.id || o.orderId}')" style="padding:4px 8px; font-size:10.5px; font-weight:800; white-space:nowrap; flex-shrink:0;">
-                    معاينة
-                  </button>
                 </div>
-              ` : ''}
-            </div>
-
+                <button type="button" class="btn btn-primary btn-sm" onclick="openReceiptModalByOrderId('${o.id || o.orderId}')" style="padding:4px 8px; font-size:10.5px; font-weight:800; white-space:nowrap; flex-shrink:0;">
+                  معاينة
+                </button>
+              </div>
+            ` : ''}
           </div>
-
         </div>
 
-        <!-- Footer: Date/Time & Instant Thermal Print -->
+        <!-- 5. Footer: Date/Time & Instant Thermal Print -->
         <div class="order-card-footer-row">
           <span class="order-time-chip">
             <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -1897,7 +1882,38 @@ window.renderInvoicesArchive = function(orders = null) {
     return `
       <div class="order-card-pro" data-order-id="${safeOrderId}" style="opacity:${isDelivered ? '1' : '0.85'}; border-color:${isDelivered ? 'var(--success-subtle)' : 'var(--danger-subtle)'};">
         
-        <!-- Header: Top Row (Order ID, Type, Status & Top-Corner Delete X) + Reopen Action -->
+        <!-- 1. Top Row: Customer Info + Profile Button + Delete X on the far left -->
+        ${(() => {
+          const s = getCustomerOrderSummary(o.customer?.phone, o.customer?.name);
+          const resolvedCustomer = { ...(o.customer || {}), avatar: (o.customer && o.customer.avatar) || s.latestAvatar };
+          const badgeHtml = s.totalOrders
+            ? `<span style="font-size:10px;font-weight:800;padding:1.5px 7px;border-radius:999px;background:${s.tierBg};color:${s.tierColor};white-space:nowrap;">${s.tierLabel} • ${s.totalOrders}</span>`
+            : '';
+          return `
+            <div class="order-card-customer-bar">
+              <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex:1;min-width:0;display:flex;align-items:center;gap:9px;background:transparent;border:none;padding:0;margin:0;text-align:right;cursor:pointer;color:inherit;">
+                ${buildCustomerAvatarHtml(resolvedCustomer, 40)}
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:13.5px;font-weight:900;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${custName}</div>
+                  ${badgeHtml ? `<div style="margin-top:3px;">${badgeHtml}</div>` : ''}
+                </div>
+              </button>
+              <div class="order-card-customer-actions">
+                <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex-shrink:0;padding:5px 11px;border-radius:8px;background:var(--primary-subtle);border:1px solid var(--border-highlight, rgba(249,115,22,0.28));color:var(--primary);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">
+                  ملف العميل
+                </button>
+                <button type="button" class="btn-order-delete-chic" onclick="confirmDeleteOrder('${cleanId}')" title="حذف الفاتورة نهائياً من الأرشيف" aria-label="حذف الفاتورة">
+                  <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        })()}
+
+        <!-- 2. Order Meta, Status Badge & Reopen Action -->
         <div class="order-card-header-row">
           <div class="order-card-top-bar">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0;">
@@ -1907,74 +1923,56 @@ window.renderInvoicesArchive = function(orders = null) {
                 ${isDelivered ? 'تم التسليم بنجاح' : 'ملغي'}
               </span>
             </div>
-
-            <!-- Delete Button (Pinned Top) -->
-            <button type="button" class="btn-order-delete-chic" onclick="confirmDeleteOrder('${cleanId}')" title="حذف الفاتورة نهائياً من الأرشيف" aria-label="حذف الفاتورة">
-              <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-          </div>
-
-          <div class="order-card-actions-bar">
-            <!-- Reopen to Kitchen / Active Queue Button -->
-            <button type="button" class="btn btn-ghost btn-sm" onclick="reopenOrderToKitchen('${cleanId}')" style="padding:5px 10px; font-size:11px; font-weight:800; border:1px solid var(--border); color:var(--text-main); background:var(--surface); display:inline-flex; align-items:center; gap:4px; border-radius:8px;" title="${(window.NicheEngine && NicheEngine.isStoreMode()) ? 'إعادة فتح الطلب وإرجاعه لقائمة الطلبات النشطة' : 'إعادة فتح الطلب وإرجاعه لشاشة المطبخ النشطة'}">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="reopenOrderToKitchen('${cleanId}')" style="padding:5px 10px; font-size:11px; font-weight:800; border:1px solid var(--border); color:var(--text-main); background:var(--surface); display:inline-flex; align-items:center; gap:4px; border-radius:8px; white-space:nowrap;" title="${(window.NicheEngine && NicheEngine.isStoreMode()) ? 'إعادة فتح الطلب وإرجاعه لقائمة الطلبات النشطة' : 'إعادة فتح الطلب وإرجاعه لشاشة المطبخ النشطة'}">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
               <span>${(window.NicheEngine && NicheEngine.isStoreMode()) ? 'إعادة للتجهيز' : 'إعادة للمطبخ'}</span>
             </button>
           </div>
         </div>
 
-        <!-- Body: Responsive Columns -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; width:100%; box-sizing:border-box;">
-          
-          <!-- Column 1: Customer & Delivery Info -->
-          <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
-            <div>
-              ${(() => {
-                const s = getCustomerOrderSummary(o.customer?.phone, o.customer?.name);
-                const resolvedCustomer = { ...(o.customer || {}), avatar: (o.customer && o.customer.avatar) || s.latestAvatar };
-                const badgeHtml = s.totalOrders
-                  ? `<span style="font-size:10px;font-weight:800;padding:1.5px 7px;border-radius:999px;background:${s.tierBg};color:${s.tierColor};white-space:nowrap;">${s.tierLabel} • ${s.totalOrders}</span>`
-                  : '';
-                return `
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--border);">
-                    <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex:1;min-width:0;display:flex;align-items:center;gap:9px;background:transparent;border:none;padding:0;margin:0;text-align:right;cursor:pointer;color:inherit;">
-                      ${buildCustomerAvatarHtml(resolvedCustomer, 40)}
-                      <div style="flex:1;min-width:0;">
-                        <div style="font-size:13.5px;font-weight:900;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${custName}</div>
-                        ${badgeHtml ? `<div style="margin-top:3px;">${badgeHtml}</div>` : ''}
-                      </div>
-                    </button>
-                    <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex-shrink:0;padding:5px 11px;border-radius:8px;background:var(--primary-subtle);border:1px solid var(--border-highlight, rgba(249,115,22,0.28));color:var(--primary);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">
-                      ملف العميل
-                    </button>
-                  </div>
-                `;
-              })()}
+        <!-- 3. Address -->
+        <div class="order-card-address-box">
+          <span style="font-weight:800; color:var(--text-main);">العنوان: </span>
+          ${custAddress}
+        </div>
 
-              <div style="font-size:11.5px; color:var(--text-body); line-height:1.4; margin-bottom:6px; background:var(--surface-raised); padding:5px 8px; border-radius:6px;">
-                <span style="font-weight:800; color:var(--text-main);">العنوان: </span>
-                ${custAddress}
+        <!-- 4. Items, Delivery Fee, Financial Total & Payment Method -->
+        <div class="order-card-items-box">
+          <div>
+            <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:5px;">الأصناف:</div>
+            <div style="max-height:160px; overflow-y:auto; padding-right:2px;">
+              ${itemsHtml}
+            </div>
+          </div>
+
+          <div style="padding-top:8px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+            <!-- Delivery Fee (Before Total) -->
+            ${(parseFloat(o.deliveryFee) > 0 || o.deliveryZone) ? `
+              <div style="font-size:11px; color:var(--primary); background:var(--primary-subtle); padding:5px 9px; border-radius:6px; font-weight:800; display:flex; justify-content:space-between; align-items:center;">
+                <span>خدمة التوصيل (${deliveryZone}):</span>
+                <span class="font-num">+${(parseFloat(o.deliveryFee) || 0).toFixed(2)} ${currency}</span>
               </div>
+            ` : ''}
 
-              ${(parseFloat(o.deliveryFee) > 0 || o.deliveryZone) ? `
-                <div style="font-size:11px; color:var(--primary); background:var(--primary-subtle); padding:3px 7px; border-radius:5px; margin-bottom:4px; font-weight:800; display:flex; justify-content:space-between;">
-                  <span>خدمة التوصيل (${deliveryZone}):</span>
-                  <span class="font-num">+${(parseFloat(o.deliveryFee) || 0).toFixed(2)} ${currency}</span>
-                </div>
-              ` : ''}
+            <!-- Financial Total -->
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12px; font-weight:800; color:var(--text-muted);">إجمالي الفاتورة:</span>
+              <span class="font-num" style="font-size:16px; font-weight:900; color:${isDelivered ? 'var(--success)' : 'var(--danger)'};">
+                ${(parseFloat(o.finalTotal) || 0).toFixed(2)} ${currency}
+              </span>
             </div>
 
-            <div style="margin-top:8px; padding-top:6px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--text-muted);">
-              <span>طريقة الدفع:</span>
-              <span style="font-weight:800; color:var(--text-main);">${isWalletPayment ? 'إلكتروني (محفظة)' : 'نقداً (COD)'}</span>
+            <!-- Payment Method (After Total, Between Total & Print) -->
+            <div class="order-card-payment-row">
+              <span style="font-size:11.5px; font-weight:800; color:var(--text-muted);">طريقة الدفع:</span>
+              <span style="font-size:11px; font-weight:800; padding:3px 9px; border-radius:6px; ${isWalletPayment ? 'background:var(--info-subtle); color:var(--info);' : 'background:var(--success-subtle); color:var(--success);'}">
+                ${isWalletPayment ? 'إلكتروني (محفظة)' : 'نقداً (COD)'}
+              </span>
             </div>
 
             <!-- Payment Receipt interactive widget in Archive if uploaded -->
             ${safeReceiptUrl ? `
-              <div style="margin-top:8px; background:var(--surface-raised); border:1px solid var(--border); border-radius:6px; padding:6px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="background:var(--surface-raised); border:1px solid var(--border); border-radius:6px; padding:6px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
                 <div style="display:flex; align-items:center; gap:8px; min-width:0;">
                   <img src="${safeReceiptUrl}" alt="Receipt" style="width:36px; height:36px; border-radius:4px; object-fit:cover; border:1px solid var(--border); cursor:pointer; flex-shrink:0;" onclick="openReceiptModalByOrderId('${cleanId}')">
                   <div style="min-width:0;">
@@ -1988,27 +1986,9 @@ window.renderInvoicesArchive = function(orders = null) {
               </div>
             ` : ''}
           </div>
-
-          <!-- Column 2: Items & Financial Total -->
-          <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
-            <div>
-              <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:5px;">الأصناف:</div>
-              <div style="max-height:130px; overflow-y:auto; padding-right:2px;">
-                ${itemsHtml}
-              </div>
-            </div>
-
-            <div style="margin-top:8px; padding-top:6px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:12px; font-weight:800; color:var(--text-muted);">إجمالي الفاتورة:</span>
-              <span class="font-num" style="font-size:16px; font-weight:900; color:${isDelivered ? 'var(--success)' : 'var(--danger)'};">
-                ${(parseFloat(o.finalTotal) || 0).toFixed(2)} ${currency}
-              </span>
-            </div>
-          </div>
-
         </div>
 
-        <!-- Footer: Date/Time & Instant Thermal Print -->
+        <!-- 5. Footer: Date/Time & Instant Thermal Print -->
         <div class="order-card-footer-row">
           <span class="order-time-chip">
             <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>

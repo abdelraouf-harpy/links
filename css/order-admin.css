@@ -801,6 +801,21 @@
   overflow: hidden;
   box-shadow: var(--shadow-sm);
 }
+.order-card-customer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+}
+.order-card-customer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
 .order-card-header-row {
   display: flex;
   flex-direction: column;
@@ -813,6 +828,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
   width: 100%;
 }
 .order-card-actions-bar {
@@ -821,6 +837,36 @@
   gap: 6px;
   flex-wrap: wrap;
   width: 100%;
+}
+.order-card-address-box {
+  font-size: 12px;
+  color: var(--text-body);
+  line-height: 1.45;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  word-break: break-word;
+}
+.order-card-items-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+}
+.order-card-payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
 }
 .order-card-footer-row {
   display: flex;
