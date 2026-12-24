@@ -1637,20 +1637,20 @@ window.renderOrdersList = function(orders = null) {
           `;
         })()}
 
-        <!-- 2. Order Meta & Status Controls -->
+        <!-- 2. Order Meta (Calm Info Row) & Side-by-Side Status Controls -->
         <div class="order-card-header-row">
-          <div class="order-card-top-bar">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0;">
-              <span class="order-id-chip font-num">${esc(safeOrderId)}</span>
-              <span class="order-type-tag ${fInfo.tagClass}">${fInfo.badgeText}</span>
-            </div>
-            <button type="button" class="order-status-trigger-btn font-num" style="background:${statusBadge.bg}; color:${statusBadge.color}; border:1px solid ${statusBadge.borderColor}; display:inline-flex; align-items:center; gap:4px;" onclick="openStatusSheet('${safeOrderId}', '${status}')">
+          <div class="order-meta-info-row">
+            <span class="order-id-chip font-num">${esc(safeOrderId)}</span>
+            <span class="order-type-tag ${fInfo.tagClass}">${fInfo.badgeText}</span>
+          </div>
+          <div class="order-card-actions-bar ${nextActionBtnHtml ? '' : 'single'}">
+            <button type="button" class="order-status-trigger-btn font-num" style="background:${statusBadge.bg}; color:${statusBadge.color}; border:1px solid ${statusBadge.borderColor};" onclick="openStatusSheet('${safeOrderId}', '${status}')">
               ${statusBadge.icon}
               <span>${statusBadge.text}</span>
               <span style="font-size:10px; margin-right:2px; opacity:0.8;">▾</span>
             </button>
+            ${nextActionBtnHtml}
           </div>
-          ${nextActionBtnHtml ? `<div class="order-card-actions-bar">${nextActionBtnHtml}</div>` : ''}
         </div>
 
         <!-- 3. Address & Notes -->
@@ -1913,17 +1913,17 @@ window.renderInvoicesArchive = function(orders = null) {
           `;
         })()}
 
-        <!-- 2. Order Meta, Status Badge & Reopen Action -->
+        <!-- 2. Order Meta (Calm Info Row) & Side-by-Side Status + Reopen -->
         <div class="order-card-header-row">
-          <div class="order-card-top-bar">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0;">
-              <span class="order-id-chip font-num">${safeOrderId}</span>
-              <span class="order-type-tag ${fInfo.tagClass}">${fInfo.badgeText}</span>
-              <span style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; ${isDelivered ? 'background:var(--success-subtle); color:var(--success); border:1px solid var(--success-subtle);' : 'background:var(--danger-subtle); color:var(--danger); border:1px solid var(--danger-subtle);'}">
-                ${isDelivered ? 'تم التسليم بنجاح' : 'ملغي'}
-              </span>
-            </div>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="reopenOrderToKitchen('${cleanId}')" style="padding:5px 10px; font-size:11px; font-weight:800; border:1px solid var(--border); color:var(--text-main); background:var(--surface); display:inline-flex; align-items:center; gap:4px; border-radius:8px; white-space:nowrap;" title="${(window.NicheEngine && NicheEngine.isStoreMode()) ? 'إعادة فتح الطلب وإرجاعه لقائمة الطلبات النشطة' : 'إعادة فتح الطلب وإرجاعه لشاشة المطبخ النشطة'}">
+          <div class="order-meta-info-row">
+            <span class="order-id-chip font-num">${safeOrderId}</span>
+            <span class="order-type-tag ${fInfo.tagClass}">${fInfo.badgeText}</span>
+          </div>
+          <div class="order-card-actions-bar">
+            <span class="order-archive-status-pill" style="${isDelivered ? 'background:var(--success-subtle); color:var(--success); border:1px solid var(--success-subtle);' : 'background:var(--danger-subtle); color:var(--danger); border:1px solid var(--danger-subtle);'}">
+              ${isDelivered ? 'تم التسليم بنجاح' : 'ملغي'}
+            </span>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="reopenOrderToKitchen('${cleanId}')" style="border:1px solid var(--border); color:var(--text-main); background:var(--surface); white-space:nowrap;" title="${(window.NicheEngine && NicheEngine.isStoreMode()) ? 'إعادة فتح الطلب وإرجاعه لقائمة الطلبات النشطة' : 'إعادة فتح الطلب وإرجاعه لشاشة المطبخ النشطة'}">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
               <span>${(window.NicheEngine && NicheEngine.isStoreMode()) ? 'إعادة للتجهيز' : 'إعادة للمطبخ'}</span>
             </button>

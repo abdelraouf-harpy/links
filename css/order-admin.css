@@ -832,10 +832,39 @@
   width: 100%;
 }
 .order-card-actions-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  align-items: stretch;
+}
+.order-card-actions-bar.single {
+  grid-template-columns: 1fr;
+}
+.order-card-actions-bar > .btn,
+.order-card-actions-bar > .order-status-trigger-btn,
+.order-card-actions-bar > .order-archive-status-pill {
+  width: 100%;
+  min-height: 38px;
+  justify-content: center;
+  text-align: center;
+  border-radius: 10px !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  font-weight: 800;
+  box-sizing: border-box;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: normal;
+  line-height: 1.25;
+}
+.order-meta-info-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
   width: 100%;
 }
 .order-card-address-box {
@@ -878,16 +907,18 @@
   border-top: 1px solid var(--border);
 }
 .order-id-chip {
-  font-size: 13px;
-  font-weight: 900;
-  background: var(--primary);
-  color: var(--text-on-primary);
-  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--surface);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
   border-radius: 7px;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
   direction: ltr;
   unicode-bidi: isolate;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   white-space: nowrap;
 }
 .order-time-chip {
@@ -1933,11 +1964,12 @@ html.admin-unlocked #login-modal-backdrop {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.2px;
+  white-space: nowrap;
 }
 .order-type-dinein {
   background: var(--info-subtle);
