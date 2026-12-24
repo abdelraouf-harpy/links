@@ -491,12 +491,360 @@ async function updateTenantAuthPassword(env, slug, newPassword, prevPasswords = 
   throw new Error('Could not sync tenant Firebase Auth password');
 }
 
+const MASTER_PASSKEY_ORIGINS = new Set([
+  'https://harpymenu.com',
+  'https://www.harpymenu.com',
+  'https://abdelraouf-harpy.github.io',
+  'https://harpy-order.web.app',
+  'https://harpy-order.firebaseapp.com'
+]);
+
+const PASSKEY_CHALLENGE_TTL_MS = 5 * 60 * 1000;
+
+function timingSafeEqualBytes(a, b) {
+  const aBytes = a instanceof Uint8Array ? a : new Uint8Array(a);
+  const bBytes = b instanceof Uint8Array ? b : new Uint8Array(b);
+  if (aBytes.length !== bBytes.length) return false;
+  let diff = 0;
+  for (let i = 0; i < aBytes.length; i++) diff |= aBytes[i] ^ bBytes[i];
+  return diff === 0;
+}
+
+async function sha256Bytes(data) {
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : new Uint8Array(data);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return new Uint8Array(digest);
+}
+
+function bytesToHex(bytes) {
+  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function credentialIdToKey(credentialIdB64Url) {
+  const hash = await sha256Bytes(String(credentialIdB64Url || ''));
+  return bytesToHex(hash);
+}
+
+function resolveMasterPasskeyContext(origin, env) {
+  const cleanOrigin = String(origin || '').replace(/\/+$/, '');
+  const parsed = normalizeHost(cleanOrigin);
+  if (!parsed) return null;
+
+  if (parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) {
+    if (String(env.ALLOW_LOCALHOST_CORS || 'true') !== 'true') return null;
+    return { origin: cleanOrigin, rpId: parsed.hostname };
+  }
+  if (MASTER_PASSKEY_ORIGINS.has(cleanOrigin)) {
+    return { origin: cleanOrigin, rpId: parsed.hostname };
+  }
+  return null;
+}
+
+/**
+ * Minimal RFC 8949 CBOR decoder sufficient for WebAuthn attestationObject & COSE keys.
+ */
+function decodeCbor(inputBytes) {
+  const bytes = inputBytes instanceof Uint8Array ? inputBytes : new Uint8Array(inputBytes);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let offset = 0;
+
+  function readUint(additionalInfo) {
+    if (additionalInfo < 24) return additionalInfo;
+    if (additionalInfo === 24) {
+      if (offset + 1 > bytes.length) throw new Error('CBOR truncated uint8');
+      return bytes[offset++];
+    }
+    if (additionalInfo === 25) {
+      if (offset + 2 > bytes.length) throw new Error('CBOR truncated uint16');
+      const v = view.getUint16(offset, false);
+      offset += 2;
+      return v;
+    }
+    if (additionalInfo === 26) {
+      if (offset + 4 > bytes.length) throw new Error('CBOR truncated uint32');
+      const v = view.getUint32(offset, false);
+      offset += 4;
+      return v;
+    }
+    if (additionalInfo === 27) {
+      if (offset + 8 > bytes.length) throw new Error('CBOR truncated uint64');
+      const hi = view.getUint32(offset, false);
+      const lo = view.getUint32(offset + 4, false);
+      offset += 8;
+      return hi * 0x100000000 + lo;
+    }
+    throw new Error(`CBOR unsupported length encoding: ${additionalInfo}`);
+  }
+
+  function decodeItem() {
+    if (offset >= bytes.length) throw new Error('CBOR unexpected end of input');
+    const initial = bytes[offset++];
+    const major = initial >> 5;
+    const ai = initial & 0x1f;
+
+    if (major === 0) return readUint(ai);
+    if (major === 1) return -1 - readUint(ai);
+    if (major === 2) {
+      const len = readUint(ai);
+      if (offset + len > bytes.length) throw new Error('CBOR truncated byte string');
+      const slice = bytes.subarray(offset, offset + len);
+      offset += len;
+      return slice;
+    }
+    if (major === 3) {
+      const len = readUint(ai);
+      if (offset + len > bytes.length) throw new Error('CBOR truncated text string');
+      const slice = bytes.subarray(offset, offset + len);
+      offset += len;
+      return new TextDecoder().decode(slice);
+    }
+    if (major === 4) {
+      const len = readUint(ai);
+      const arr = new Array(len);
+      for (let i = 0; i < len; i++) arr[i] = decodeItem();
+      return arr;
+    }
+    if (major === 5) {
+      const len = readUint(ai);
+      const map = new Map();
+      for (let i = 0; i < len; i++) {
+        const k = decodeItem();
+        const v = decodeItem();
+        map.set(k, v);
+      }
+      return map;
+    }
+    if (major === 7) {
+      if (ai === 20) return false;
+      if (ai === 21) return true;
+      if (ai === 22) return null;
+      if (ai === 23) return undefined;
+      throw new Error(`CBOR unsupported simple value: ${ai}`);
+    }
+    throw new Error(`CBOR unsupported major type: ${major}`);
+  }
+
+  const value = decodeItem();
+  return { value, bytesRead: offset };
+}
+
+function coseKeyToJwk(coseMap) {
+  if (!(coseMap instanceof Map)) throw new Error('Invalid COSE public key');
+  const kty = coseMap.get(1);
+  const alg = coseMap.get(3);
+
+  // EC2 (P-256 / ES256)
+  if (kty === 2 && alg === -7) {
+    const crv = coseMap.get(-1);
+    const x = coseMap.get(-2);
+    const y = coseMap.get(-3);
+    if (crv !== 1 || !(x instanceof Uint8Array) || !(y instanceof Uint8Array)) {
+      throw new Error('Invalid EC2 P-256 COSE key parameters');
+    }
+    return {
+      alg: -7,
+      jwk: {
+        kty: 'EC',
+        crv: 'P-256',
+        x: base64UrlEncode(x),
+        y: base64UrlEncode(y),
+        ext: true
+      }
+    };
+  }
+
+  // RSA (RS256)
+  if (kty === 3 && alg === -257) {
+    const n = coseMap.get(-1);
+    const e = coseMap.get(-2);
+    if (!(n instanceof Uint8Array) || !(e instanceof Uint8Array)) {
+      throw new Error('Invalid RSA COSE key parameters');
+    }
+    return {
+      alg: -257,
+      jwk: {
+        kty: 'RSA',
+        alg: 'RS256',
+        n: base64UrlEncode(n),
+        e: base64UrlEncode(e),
+        ext: true
+      }
+    };
+  }
+
+  throw new Error(`Unsupported WebAuthn key algorithm (kty=${kty}, alg=${alg})`);
+}
+
+function parseAuthenticatorData(authDataBytes) {
+  const bytes = authDataBytes instanceof Uint8Array ? authDataBytes : new Uint8Array(authDataBytes);
+  if (bytes.length < 37) throw new Error('authenticatorData too short');
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const rpIdHash = bytes.subarray(0, 32);
+  const flags = bytes[32];
+  const signCount = view.getUint32(33, false);
+  const userPresent = Boolean(flags & 0x01);
+  const userVerified = Boolean(flags & 0x04);
+  const attestedCredDataIncluded = Boolean(flags & 0x40);
+
+  const result = { rpIdHash, flags, signCount, userPresent, userVerified, attestedCredDataIncluded };
+  if (attestedCredDataIncluded) {
+    if (bytes.length < 55) throw new Error('authenticatorData missing attested credential header');
+    const aaguid = bytes.subarray(37, 53);
+    const credIdLen = view.getUint16(53, false);
+    if (bytes.length < 55 + credIdLen) throw new Error('authenticatorData truncated credentialId');
+    const credentialId = bytes.subarray(55, 55 + credIdLen);
+    const coseBytes = bytes.subarray(55 + credIdLen);
+    const { value: coseKey } = decodeCbor(coseBytes);
+    result.aaguid = bytesToHex(aaguid);
+    result.credentialId = base64UrlEncode(credentialId);
+    result.coseKey = coseKey;
+  }
+  return result;
+}
+
+/**
+ * Converts an ASN.1 DER-encoded ECDSA signature (used by WebAuthn ES256)
+ * into raw IEEE P1363 format (r || s) expected by Web Crypto subtle.verify.
+ */
+function derToRawEcdsaSig(derBytes, coordLen = 32) {
+  const bytes = derBytes instanceof Uint8Array ? derBytes : new Uint8Array(derBytes);
+  // Already raw P1363 signature (some non-standard authenticators)
+  if (bytes.length === coordLen * 2) return bytes;
+
+  let offset = 0;
+  if (bytes[offset++] !== 0x30) throw new Error('Invalid DER signature sequence');
+  let seqLen = bytes[offset++];
+  if (seqLen & 0x80) {
+    const lenBytes = seqLen & 0x7f;
+    seqLen = 0;
+    for (let i = 0; i < lenBytes; i++) seqLen = (seqLen << 8) | bytes[offset++];
+  }
+
+  function readInteger() {
+    if (bytes[offset++] !== 0x02) throw new Error('Invalid DER signature integer');
+    let intLen = bytes[offset++];
+    if (intLen & 0x80) {
+      const lenBytes = intLen & 0x7f;
+      intLen = 0;
+      for (let i = 0; i < lenBytes; i++) intLen = (intLen << 8) | bytes[offset++];
+    }
+    let intBytes = bytes.subarray(offset, offset + intLen);
+    offset += intLen;
+    while (intBytes.length > 0 && intBytes[0] === 0x00) intBytes = intBytes.subarray(1);
+    if (intBytes.length > coordLen) throw new Error('ECDSA signature integer exceeds curve length');
+    const padded = new Uint8Array(coordLen);
+    padded.set(intBytes, coordLen - intBytes.length);
+    return padded;
+  }
+
+  const r = readInteger();
+  const s = readInteger();
+  const raw = new Uint8Array(coordLen * 2);
+  raw.set(r, 0);
+  raw.set(s, coordLen);
+  return raw;
+}
+
+async function issuePasskeyChallenge(env, purpose, rpCtx) {
+  const randomBytes = crypto.getRandomValues(new Uint8Array(32));
+  const challenge = base64UrlEncode(randomBytes);
+  const jti = crypto.randomUUID().replace(/-/g, '');
+  const now = Date.now();
+  const payload = {
+    jti,
+    purpose,
+    challenge,
+    rpId: rpCtx.rpId,
+    origin: rpCtx.origin,
+    iat: now,
+    exp: now + PASSKEY_CHALLENGE_TTL_MS
+  };
+
+  await rtdbAdminFetch(env, `masterConfig/passkeyChallenges/${jti}.json`, 'PUT', payload);
+
+  const secret = env.JWT_SIGNING_SECRET || env.MASTER_ADMIN_SECRET;
+  const key = await importHmacKey(secret);
+  const payloadB64 = base64UrlEncode(JSON.stringify(payload));
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payloadB64));
+  return { challenge, challengeToken: `${payloadB64}.${base64UrlEncode(sig)}`, jti };
+}
+
+async function consumePasskeyChallenge(env, challengeToken, expectedPurpose, rpCtx) {
+  const parts = String(challengeToken || '').trim().split('.');
+  if (parts.length !== 2) throw Object.assign(new Error('Invalid challenge token'), { status: 400 });
+
+  const secret = env.JWT_SIGNING_SECRET || env.MASTER_ADMIN_SECRET;
+  const key = await importHmacKey(secret);
+  const validSig = await crypto.subtle.verify(
+    'HMAC',
+    key,
+    base64UrlDecodeToBytes(parts[1]),
+    new TextEncoder().encode(parts[0])
+  );
+  if (!validSig) throw Object.assign(new Error('Invalid challenge signature'), { status: 400 });
+
+  const payload = JSON.parse(new TextDecoder().decode(base64UrlDecodeToBytes(parts[0])));
+  if (!payload || !payload.jti || !/^[a-f0-9]{32}$/.test(payload.jti)) {
+    throw Object.assign(new Error('Malformed challenge payload'), { status: 400 });
+  }
+  if (payload.purpose !== expectedPurpose) {
+    throw Object.assign(new Error('Challenge purpose mismatch'), { status: 400 });
+  }
+  if (!payload.exp || Date.now() > payload.exp) {
+    throw Object.assign(new Error('انتهت صلاحية طلب البصمة، يرجى المحاولة مرة أخرى'), { status: 400 });
+  }
+  if (payload.rpId !== rpCtx.rpId || payload.origin !== rpCtx.origin) {
+    throw Object.assign(new Error('Challenge origin mismatch'), { status: 403 });
+  }
+
+  const stored = await rtdbAdminFetch(env, `masterConfig/passkeyChallenges/${payload.jti}.json`, 'GET').catch(() => null);
+  if (!stored || !timingSafeEqualStrings(stored.challenge, payload.challenge)) {
+    throw Object.assign(new Error('طلب البصمة مستخدم من قبل أو منتهي الصلاحية'), { status: 400 });
+  }
+
+  // Single-use: delete immediately before completing verification
+  await rtdbAdminFetch(env, `masterConfig/passkeyChallenges/${payload.jti}.json`, 'DELETE').catch(() => null);
+  return payload;
+}
+
+function verifyClientDataJson(clientDataB64Url, expectedType, expectedChallenge, expectedOrigin) {
+  const bytes = base64UrlDecodeToBytes(clientDataB64Url);
+  const clientData = JSON.parse(new TextDecoder().decode(bytes));
+  if (clientData.type !== expectedType) {
+    throw Object.assign(new Error(`Unexpected WebAuthn type: ${clientData.type}`), { status: 400 });
+  }
+  if (!timingSafeEqualStrings(clientData.challenge, expectedChallenge)) {
+    throw Object.assign(new Error('WebAuthn challenge mismatch'), { status: 400 });
+  }
+  if (String(clientData.origin || '').replace(/\/+$/, '') !== expectedOrigin) {
+    throw Object.assign(new Error('WebAuthn origin mismatch'), { status: 403 });
+  }
+  return { bytes, clientData };
+}
+
+function sanitizePasskeyEntry(id, entry) {
+  if (!entry || typeof entry !== 'object') return null;
+  return {
+    id,
+    deviceName: String(entry.deviceName || 'جهاز غير مسمى').slice(0, 80),
+    rpId: String(entry.rpId || ''),
+    alg: Number(entry.alg) || -7,
+    transports: Array.isArray(entry.transports) ? entry.transports.slice(0, 8) : [],
+    createdAt: Number(entry.createdAt) || 0,
+    lastUsedAt: Number(entry.lastUsedAt) || 0,
+    signCount: Number(entry.signCount) || 0
+  };
+}
+
 function sanitizeMasterConfigResponse(cfg) {
   if (!cfg || typeof cfg !== 'object') return {};
   const copy = { ...cfg };
   copy.hasGithubToken = Boolean(copy.githubToken);
+  copy.passkeyCount = (copy.passkeys && typeof copy.passkeys === 'object') ? Object.keys(copy.passkeys).length : 0;
   delete copy.githubToken;
   delete copy.pin;
+  delete copy.passkeys;
+  delete copy.passkeyChallenges;
   return copy;
 }
 
@@ -727,6 +1075,197 @@ export default {
         return jsonResponse({ ok: true, token, expiresAt, config: safeCfg }, 200, cors);
       }
 
+      // 4b. Passkey / WebAuthn public status & login endpoints
+      if (pathname === '/api/master/passkey/status' && (request.method === 'GET' || request.method === 'POST')) {
+        const rpCtx = resolveMasterPasskeyContext(origin, env);
+        if (!rpCtx) {
+          return jsonResponse({ ok: true, available: false, count: 0, rpId: null }, 200, cors);
+        }
+        const allPasskeys = await rtdbAdminFetch(env, 'masterConfig/passkeys.json', 'GET').catch(() => null);
+        const count = allPasskeys && typeof allPasskeys === 'object'
+          ? Object.values(allPasskeys).filter(pk => pk && pk.rpId === rpCtx.rpId).length
+          : 0;
+        return jsonResponse({ ok: true, available: count > 0, count, rpId: rpCtx.rpId }, 200, cors);
+      }
+
+      if (pathname === '/api/master/passkey/login/options' && request.method === 'POST') {
+        const rpCtx = resolveMasterPasskeyContext(origin, env);
+        if (!rpCtx) {
+          return jsonResponse({ error: 'الدخول بالبصمة غير مدعوم من هذا النطاق' }, 403, cors);
+        }
+        const allPasskeys = await rtdbAdminFetch(env, 'masterConfig/passkeys.json', 'GET').catch(() => null);
+        const matching = allPasskeys && typeof allPasskeys === 'object'
+          ? Object.values(allPasskeys).filter(pk => pk && pk.rpId === rpCtx.rpId && pk.credentialId)
+          : [];
+        if (matching.length === 0) {
+          return jsonResponse({ ok: false, available: false, error: 'لا توجد أجهزة بصمة مسجلة لهذا النطاق بعد' }, 404, cors);
+        }
+        const { challenge, challengeToken } = await issuePasskeyChallenge(env, 'login', rpCtx);
+        return jsonResponse({
+          ok: true,
+          available: true,
+          challengeToken,
+          options: {
+            challenge,
+            rpId: rpCtx.rpId,
+            timeout: 60000,
+            userVerification: 'required',
+            allowCredentials: matching.map(pk => {
+              const cred = { id: pk.credentialId, type: 'public-key' };
+              if (Array.isArray(pk.transports) && pk.transports.length > 0) cred.transports = pk.transports;
+              return cred;
+            })
+          }
+        }, 200, cors);
+      }
+
+      if (pathname === '/api/master/passkey/login/verify' && request.method === 'POST') {
+        const rpCtx = resolveMasterPasskeyContext(origin, env);
+        if (!rpCtx) {
+          return jsonResponse({ error: 'الدخول بالبصمة غير مدعوم من هذا النطاق' }, 403, cors);
+        }
+
+        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+        const nowMs = Date.now();
+        const MAX_FAILED_ATTEMPTS = 8;
+        const LOCKOUT_MS = 10 * 60 * 1000;
+        const state = loginAttemptState.get(ip) || { count: 0, lockedUntil: 0 };
+        if (state.lockedUntil > 0 && state.lockedUntil <= nowMs) {
+          loginAttemptState.delete(ip);
+          state.count = 0;
+          state.lockedUntil = 0;
+        }
+        if (state.lockedUntil > nowMs) {
+          const waitMins = Math.max(1, Math.ceil((state.lockedUntil - nowMs) / 60000));
+          return jsonResponse({
+            error: `تم حظر المحاولات مؤقتاً، يرجى الانتظار ${waitMins} دقيقة`,
+            retryAfterMinutes: waitMins
+          }, 429, cors);
+        }
+
+        const recordFailure = () => {
+          state.count += 1;
+          if (state.count >= MAX_FAILED_ATTEMPTS) {
+            state.lockedUntil = nowMs + LOCKOUT_MS;
+            state.count = 0;
+          }
+          loginAttemptState.set(ip, state);
+        };
+
+        const body = await request.json().catch(() => null);
+        const challengeToken = body && body.challengeToken;
+        const cred = body && body.credential;
+        if (!challengeToken || !cred || !cred.id || !cred.response || !cred.response.authenticatorData || !cred.response.clientDataJSON || !cred.response.signature) {
+          return jsonResponse({ error: 'بيانات التحقق بالبصمة غير مكتملة' }, 400, cors);
+        }
+
+        let challengePayload;
+        try {
+          challengePayload = await consumePasskeyChallenge(env, challengeToken, 'login', rpCtx);
+        } catch (err) {
+          recordFailure();
+          return jsonResponse({ error: err.message || 'طلب البصمة غير صالح' }, err.status || 400, cors);
+        }
+
+        const credKey = await credentialIdToKey(cred.id);
+        const stored = await rtdbAdminFetch(env, `masterConfig/passkeys/${credKey}.json`, 'GET').catch(() => null);
+        if (!stored || stored.rpId !== rpCtx.rpId || !stored.jwk) {
+          recordFailure();
+          return jsonResponse({ error: 'هذا الجهاز غير مسجل أو تم إلغاؤه' }, 401, cors);
+        }
+
+        let verified = false;
+        let newSignCount = 0;
+        try {
+          const { bytes: clientDataBytes } = verifyClientDataJson(
+            cred.response.clientDataJSON,
+            'webauthn.get',
+            challengePayload.challenge,
+            rpCtx.origin
+          );
+          const authDataBytes = base64UrlDecodeToBytes(cred.response.authenticatorData);
+          const parsedAuth = parseAuthenticatorData(authDataBytes);
+          const expectedRpIdHash = await sha256Bytes(rpCtx.rpId);
+          if (!timingSafeEqualBytes(parsedAuth.rpIdHash, expectedRpIdHash)) {
+            throw new Error('RP ID hash mismatch');
+          }
+          if (!parsedAuth.userPresent) throw new Error('User not present');
+          if (!parsedAuth.userVerified) throw new Error('User verification required');
+
+          const clientDataHash = await sha256Bytes(clientDataBytes);
+          const signedData = new Uint8Array(authDataBytes.length + clientDataHash.length);
+          signedData.set(authDataBytes, 0);
+          signedData.set(clientDataHash, authDataBytes.length);
+
+          const rawSigBytes = base64UrlDecodeToBytes(cred.response.signature);
+          if (Number(stored.alg) === -7) {
+            const pubKey = await crypto.subtle.importKey(
+              'jwk',
+              stored.jwk,
+              { name: 'ECDSA', namedCurve: 'P-256' },
+              false,
+              ['verify']
+            );
+            const ecdsaSig = derToRawEcdsaSig(rawSigBytes, 32);
+            verified = await crypto.subtle.verify(
+              { name: 'ECDSA', hash: 'SHA-256' },
+              pubKey,
+              ecdsaSig,
+              signedData
+            );
+          } else if (Number(stored.alg) === -257) {
+            const pubKey = await crypto.subtle.importKey(
+              'jwk',
+              stored.jwk,
+              { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+              false,
+              ['verify']
+            );
+            verified = await crypto.subtle.verify(
+              { name: 'RSASSA-PKCS1-v1_5' },
+              pubKey,
+              rawSigBytes,
+              signedData
+            );
+          } else {
+            throw new Error('Unsupported stored passkey algorithm');
+          }
+
+          const storedCount = Number(stored.signCount) || 0;
+          newSignCount = Number(parsedAuth.signCount) || 0;
+          if (verified && (storedCount > 0 || newSignCount > 0) && newSignCount <= storedCount) {
+            throw new Error('Passkey signCount regression detected');
+          }
+        } catch (err) {
+          recordFailure();
+          return jsonResponse({ error: `فشل التحقق من البصمة: ${err.message || 'توقيع غير صالح'}` }, 401, cors);
+        }
+
+        if (!verified) {
+          recordFailure();
+          return jsonResponse({ error: 'توقيع البصمة غير صحيح' }, 401, cors);
+        }
+
+        loginAttemptState.delete(ip);
+        const now = Date.now();
+        await rtdbAdminFetch(env, `masterConfig/passkeys/${credKey}.json`, 'PATCH', {
+          lastUsedAt: now,
+          signCount: newSignCount
+        }).catch(() => null);
+
+        const cfg = await rtdbAdminFetch(env, 'masterConfig.json', 'GET').catch(() => ({}));
+        const safeCfg = sanitizeMasterConfigResponse(cfg);
+        safeCfg.hasGithubToken = Boolean((env.GITHUB_SYNC_TOKEN || '').trim() || (cfg && cfg.githubToken));
+        const { token, expiresAt } = await signMasterToken(env, cfg && cfg.sessionVersion);
+        return jsonResponse({
+          ok: true,
+          token,
+          expiresAt,
+          config: safeCfg,
+          passkey: { id: credKey, deviceName: stored.deviceName || 'جهاز مسجل' }
+        }, 200, cors);
+      }
+
       // All /api/master/* routes below require a valid Master Bearer JWT
       if (pathname.startsWith('/api/master/')) {
         const authCheck = await verifyMasterBearer(request, env);
@@ -736,6 +1275,130 @@ export default {
 
         if (pathname === '/api/master/session' && request.method === 'GET') {
           return jsonResponse({ ok: true, valid: true, expiresAt: authCheck.payload.exp }, 200, cors);
+        }
+
+        if (pathname === '/api/master/passkeys' && request.method === 'GET') {
+          const allPasskeys = await rtdbAdminFetch(env, 'masterConfig/passkeys.json', 'GET').catch(() => null);
+          const list = allPasskeys && typeof allPasskeys === 'object'
+            ? Object.entries(allPasskeys)
+              .map(([id, entry]) => sanitizePasskeyEntry(id, entry))
+              .filter(Boolean)
+              .sort((a, b) => (b.lastUsedAt || b.createdAt) - (a.lastUsedAt || a.createdAt))
+            : [];
+          return jsonResponse({ ok: true, passkeys: list }, 200, cors);
+        }
+
+        if (pathname === '/api/master/passkeys/register/options' && request.method === 'POST') {
+          const rpCtx = resolveMasterPasskeyContext(origin, env);
+          if (!rpCtx) {
+            return jsonResponse({ error: 'تسجيل البصمة غير مدعوم من هذا النطاق' }, 403, cors);
+          }
+          const allPasskeys = await rtdbAdminFetch(env, 'masterConfig/passkeys.json', 'GET').catch(() => null);
+          const existing = allPasskeys && typeof allPasskeys === 'object'
+            ? Object.values(allPasskeys).filter(pk => pk && pk.rpId === rpCtx.rpId && pk.credentialId)
+            : [];
+          const { challenge, challengeToken } = await issuePasskeyChallenge(env, 'register', rpCtx);
+          return jsonResponse({
+            ok: true,
+            challengeToken,
+            options: {
+              challenge,
+              rp: { name: 'Harpy Order Master', id: rpCtx.rpId },
+              user: {
+                id: base64UrlEncode('harpy_master_founder'),
+                name: 'harpy_master',
+                displayName: 'Harpy Order Master'
+              },
+              pubKeyCredParams: [
+                { type: 'public-key', alg: -7 },
+                { type: 'public-key', alg: -257 }
+              ],
+              authenticatorSelection: {
+                residentKey: 'preferred',
+                userVerification: 'required'
+              },
+              attestation: 'none',
+              timeout: 60000,
+              excludeCredentials: existing.map(pk => {
+                const c = { id: pk.credentialId, type: 'public-key' };
+                if (Array.isArray(pk.transports) && pk.transports.length > 0) c.transports = pk.transports;
+                return c;
+              })
+            }
+          }, 200, cors);
+        }
+
+        if (pathname === '/api/master/passkeys/register/verify' && request.method === 'POST') {
+          const rpCtx = resolveMasterPasskeyContext(origin, env);
+          if (!rpCtx) {
+            return jsonResponse({ error: 'تسجيل البصمة غير مدعوم من هذا النطاق' }, 403, cors);
+          }
+          const body = await request.json().catch(() => null);
+          const challengeToken = body && body.challengeToken;
+          const cred = body && body.credential;
+          const rawDeviceName = String((body && body.deviceName) || '').trim().slice(0, 80);
+          const deviceName = rawDeviceName || 'جهاز جديد';
+          if (!challengeToken || !cred || !cred.id || !cred.response || !cred.response.attestationObject || !cred.response.clientDataJSON) {
+            return jsonResponse({ error: 'بيانات تسجيل البصمة غير مكتملة' }, 400, cors);
+          }
+
+          const challengePayload = await consumePasskeyChallenge(env, challengeToken, 'register', rpCtx);
+          verifyClientDataJson(
+            cred.response.clientDataJSON,
+            'webauthn.create',
+            challengePayload.challenge,
+            rpCtx.origin
+          );
+
+          const attObjBytes = base64UrlDecodeToBytes(cred.response.attestationObject);
+          const { value: attObj } = decodeCbor(attObjBytes);
+          if (!(attObj instanceof Map)) {
+            return jsonResponse({ error: 'Invalid attestationObject CBOR' }, 400, cors);
+          }
+          const authDataRaw = attObj.get('authData');
+          if (!(authDataRaw instanceof Uint8Array)) {
+            return jsonResponse({ error: 'Missing authData in attestationObject' }, 400, cors);
+          }
+
+          const parsedAuth = parseAuthenticatorData(authDataRaw);
+          const expectedRpIdHash = await sha256Bytes(rpCtx.rpId);
+          if (!timingSafeEqualBytes(parsedAuth.rpIdHash, expectedRpIdHash)) {
+            return jsonResponse({ error: 'RP ID hash mismatch' }, 400, cors);
+          }
+          if (!parsedAuth.userPresent || !parsedAuth.userVerified) {
+            return jsonResponse({ error: 'يجب تأكيد الهوية بالبصمة لتفعيل هذا الجهاز' }, 400, cors);
+          }
+          if (!parsedAuth.attestedCredDataIncluded || !parsedAuth.credentialId || !parsedAuth.coseKey) {
+            return jsonResponse({ error: 'Missing attested credential data' }, 400, cors);
+          }
+
+          const { alg, jwk } = coseKeyToJwk(parsedAuth.coseKey);
+          const credKey = await credentialIdToKey(parsedAuth.credentialId);
+          const transports = Array.isArray(cred.response.transports)
+            ? cred.response.transports.filter(t => typeof t === 'string').slice(0, 8)
+            : [];
+          const now = Date.now();
+          const entry = {
+            credentialId: parsedAuth.credentialId,
+            deviceName,
+            rpId: rpCtx.rpId,
+            alg,
+            jwk,
+            aaguid: parsedAuth.aaguid || '',
+            transports,
+            signCount: Number(parsedAuth.signCount) || 0,
+            createdAt: now,
+            lastUsedAt: 0
+          };
+          await rtdbAdminFetch(env, `masterConfig/passkeys/${credKey}.json`, 'PUT', entry);
+          return jsonResponse({ ok: true, passkey: sanitizePasskeyEntry(credKey, entry) }, 200, cors);
+        }
+
+        const passkeyDeleteMatch = pathname.match(/^\/api\/master\/passkeys\/([a-f0-9]{64})$/);
+        if (passkeyDeleteMatch && request.method === 'DELETE') {
+          const pkId = passkeyDeleteMatch[1];
+          await rtdbAdminFetch(env, `masterConfig/passkeys/${pkId}.json`, 'DELETE');
+          return jsonResponse({ ok: true, deletedId: pkId }, 200, cors);
         }
 
         if (pathname === '/api/master/logout-all' && request.method === 'POST') {
@@ -753,10 +1416,12 @@ export default {
           }
 
           let payloadData = body ? body.data : undefined;
-          // Prevent writing plaintext pin back into masterConfig
+          // Prevent writing plaintext pin or mutating passkeys directly via generic RTDB proxy
           if ((reqMethod === 'PUT' || reqMethod === 'PATCH') && reqPath.startsWith('masterConfig') && payloadData && typeof payloadData === 'object') {
             payloadData = { ...payloadData };
             delete payloadData.pin;
+            delete payloadData.passkeys;
+            delete payloadData.passkeyChallenges;
           }
 
           let data = await rtdbAdminFetch(env, reqPath, reqMethod, payloadData);

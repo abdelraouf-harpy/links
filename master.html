@@ -1761,6 +1761,17 @@
       <button type="submit" class="btn-submit" id="btn-master-login" style="height:46px; border-radius:14px;">
         <span>دخول لوحة القيادة</span>
       </button>
+      <div id="master-passkey-login-wrap" style="display:none; flex-direction:column; gap:8px; margin-top:4px;">
+        <div style="display:flex; align-items:center; gap:8px; color:var(--text-muted); font-size:11px; font-weight:600;">
+          <span style="flex:1; height:1px; background:var(--border-light);"></span>
+          <span>أو</span>
+          <span style="flex:1; height:1px; background:var(--border-light);"></span>
+        </div>
+        <button type="button" class="btn-cancel" id="btn-master-passkey-login" onclick="MasterApp.loginWithPasskey()" style="height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:8px; border:1.5px solid var(--primary); color:var(--primary); font-weight:800; background:var(--primary-subtle); cursor:pointer;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"></path><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"></path><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"></path><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path><path d="M8.65 22c.21-.66.45-1.32.57-2"></path><path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path><path d="M2 16h.01"></path><path d="M21.8 16c.2-2 .131-5.354 0-6"></path><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"></path></svg>
+          <span>الدخول بالبصمة / Face ID</span>
+        </button>
+      </div>
     </form>
   </div>
 
@@ -1917,7 +1928,11 @@
         <div class="settings-actions-grid">
           <button type="button" class="settings-action-btn" onclick="MasterApp.openFounderMenu()">
             <span class="svg-icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
-            <span>تغيير PIN المؤسس</span>
+            <span>إعدادات المؤسس والأمان</span>
+          </button>
+          <button type="button" class="settings-action-btn" onclick="MasterApp.openFounderMenu(true)">
+            <span class="svg-icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"></path><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path><path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path><path d="M9 6.8a6 6 0 0 1 9 5.2"></path></svg></span>
+            <span>أجهزة البصمة (Passkeys)</span>
           </button>
           <button type="button" class="settings-action-btn" onclick="MasterApp.exportAllBackup()">
             <span class="svg-icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></span>
@@ -2884,6 +2899,28 @@
     <button class="btn-submit" onclick="MasterApp.saveFounderProfile()">
       <span>حفظ البيانات وتحديث الإعدادات</span>
     </button>
+    <div class="form-group" id="founder-passkeys-section" style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--border-light);">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+        <label class="form-label" style="margin:0; display:flex; align-items:center; gap:6px; font-weight:800;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"></path><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path><path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path><path d="M9 6.8a6 6 0 0 1 9 5.2"></path></svg>
+          <span>الدخول بالبصمة (Passkeys)</span>
+        </label>
+        <span id="passkey-count-badge" style="font-size:10.5px; font-weight:700; color:var(--primary); background:var(--primary-subtle); padding:2px 8px; border-radius:999px;">0 جهاز</span>
+      </div>
+      <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px; line-height:1.45;">
+        سجّل جهازك أو موبايلك للدخول بالبصمة أو Face ID بدون كتابة كلمة السر. تظل كلمة السر الاحتياطية فعالة دائماً.
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <input type="text" class="form-input" id="passkey-device-name" placeholder="اسم الجهاز (مثال: iPhone عبد الرؤوف)" maxlength="80" style="flex:1; font-size:12px; height:38px;">
+        <button type="button" class="btn-submit" id="btn-register-passkey" onclick="MasterApp.registerPasskey()" style="width:auto; padding:0 14px; height:38px; font-size:12px; white-space:nowrap;">
+          <span>+ تفعيل هذا الجهاز</span>
+        </button>
+      </div>
+      <div id="passkeys-list" style="display:flex; flex-direction:column; gap:6px;">
+        <div style="font-size:11px; color:var(--text-muted); text-align:center; padding:8px;">جاري تحميل الأجهزة...</div>
+      </div>
+    </div>
+
     <button type="button" class="btn-cancel" onclick="MasterApp.triggerGitHubSync(true)" style="margin-top:8px;">
       <span>تشغيل مزامنة ملفات السيرفر (GitHub) الآن</span>
     </button>
@@ -2987,6 +3024,39 @@
     function clearMasterToken() {
       try { sessionStorage.removeItem('harpy_master_token'); } catch (e) {}
       try { localStorage.removeItem('harpy_master_token'); } catch (e) {}
+    }
+
+    function b64UrlToBytes(b64url) {
+      const norm = String(b64url || '').replace(/-/g, '+').replace(/_/g, '/');
+      const pad = norm.length % 4 ? '='.repeat(4 - (norm.length % 4)) : '';
+      const bin = atob(norm + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function bytesToB64Url(buf) {
+      const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    }
+
+    function detectFriendlyDeviceName() {
+      const ua = navigator.userAgent || '';
+      if (/iPhone/i.test(ua)) return 'iPhone';
+      if (/iPad/i.test(ua)) return 'iPad';
+      if (/Android/i.test(ua)) return 'Android Phone';
+      if (/Macintosh|Mac OS X/i.test(ua)) return 'Mac';
+      if (/Windows/i.test(ua)) return 'Windows PC';
+      if (/Linux/i.test(ua)) return 'Linux PC';
+      return 'جهاز غير مسمى';
+    }
+
+    function escapeHtmlSafe(str) {
+      return String(str || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
     }
 
     function parseMasterTokenExpiry(token) {
@@ -3259,6 +3329,8 @@
                 this.lock();
               }
             });
+        } else {
+          this.checkPasskeyAvailability();
         }
       },
 
@@ -3316,6 +3388,190 @@
         }
       },
 
+      async checkPasskeyAvailability() {
+        const wrap = document.getElementById('master-passkey-login-wrap');
+        if (!wrap) return;
+        if (!window.PublicKeyCredential || !navigator.credentials) {
+          wrap.style.display = 'none';
+          return;
+        }
+        try {
+          const res = await masterApiRequest('/api/master/passkey/status', 'POST', {}, false);
+          wrap.style.display = (res && res.available) ? 'flex' : 'none';
+        } catch (e) {
+          wrap.style.display = 'none';
+        }
+      },
+      async loginWithPasskey() {
+        const errEl = document.getElementById('master-login-error');
+        const btn = document.getElementById('btn-master-passkey-login');
+        const rememberEl = document.getElementById('master-remember-session');
+        if (!window.PublicKeyCredential || !navigator.credentials) {
+          if (errEl) { errEl.textContent = 'المتصفح الحالي لا يدعم الدخول بالبصمة (WebAuthn)'; errEl.style.display = 'block'; }
+          return;
+        }
+        if (errEl) errEl.style.display = 'none';
+        if (btn) btn.disabled = true;
+        try {
+          const optRes = await masterApiRequest('/api/master/passkey/login/options', 'POST', {}, false);
+          if (!optRes || !optRes.options || !optRes.challengeToken) {
+            throw new Error((optRes && optRes.error) || 'لا توجد بصمة مسجلة لهذا النطاق');
+          }
+          const pubKeyOpts = {
+            ...optRes.options,
+            challenge: b64UrlToBytes(optRes.options.challenge),
+            allowCredentials: (optRes.options.allowCredentials || []).map(c => ({
+              ...c,
+              id: b64UrlToBytes(c.id)
+            }))
+          };
+          const assertion = await navigator.credentials.get({ publicKey: pubKeyOpts });
+          if (!assertion) throw new Error('تم إلغاء عملية التحقق بالبصمة');
+
+          const payload = {
+            challengeToken: optRes.challengeToken,
+            credential: {
+              id: assertion.id,
+              rawId: bytesToB64Url(assertion.rawId),
+              type: assertion.type,
+              response: {
+                authenticatorData: bytesToB64Url(assertion.response.authenticatorData),
+                clientDataJSON: bytesToB64Url(assertion.response.clientDataJSON),
+                signature: bytesToB64Url(assertion.response.signature),
+                userHandle: assertion.response.userHandle ? bytesToB64Url(assertion.response.userHandle) : null
+              }
+            }
+          };
+          const verifyRes = await masterApiRequest('/api/master/passkey/login/verify', 'POST', payload, false);
+          if (!verifyRes || !verifyRes.token) throw new Error('فشل التحقق من الجلسة');
+          setMasterToken(verifyRes.token, rememberEl ? rememberEl.checked : true);
+          this.searchQuery = '';
+          const searchInp = document.getElementById('search-input');
+          if (searchInp) searchInp.value = '';
+          this.unlockScreen();
+          this.showToast("تم فتح القيادة المركزية بالبصمة بنجاح", "success");
+          await this.loadAllData();
+        } catch (err) {
+          const msg = (err && err.name === 'NotAllowedError')
+            ? 'تم إلغاء التحقق بالبصمة أو انتهت المهلة'
+            : ((err && err.message) || 'تعذر الدخول بالبصمة');
+          if (errEl) { errEl.textContent = msg; errEl.style.display = 'block'; }
+          this.showToast(msg, "error");
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      },
+      async loadPasskeysList() {
+        const listEl = document.getElementById('passkeys-list');
+        const badgeEl = document.getElementById('passkey-count-badge');
+        if (!listEl) return;
+        listEl.innerHTML = `<div style="font-size:11px; color:var(--text-muted); text-align:center; padding:8px;">جاري تحميل الأجهزة...</div>`;
+        try {
+          const res = await masterApiRequest('/api/master/passkeys', 'GET');
+          const items = (res && Array.isArray(res.passkeys)) ? res.passkeys : [];
+          if (badgeEl) badgeEl.textContent = `${items.length} جهاز`;
+          if (items.length === 0) {
+            listEl.innerHTML = `<div style="font-size:11px; color:var(--text-muted); text-align:center; padding:10px; background:var(--surface-hover); border-radius:10px;">لا توجد أجهزة بصمة مسجلة بعد</div>`;
+            return;
+          }
+          listEl.innerHTML = items.map(pk => {
+            const added = pk.createdAt ? new Date(pk.createdAt).toLocaleDateString('ar-EG') : '—';
+            const lastUsed = pk.lastUsedAt ? new Date(pk.lastUsedAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : 'لم يُستخدم بعد';
+            const safeName = escapeHtmlSafe(pk.deviceName || 'جهاز غير مسمى');
+            const safeRp = escapeHtmlSafe(pk.rpId || '');
+            const safeId = escapeHtmlSafe(pk.id || '');
+            return `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:var(--surface-hover); border:1px solid var(--border-light); border-radius:10px;">
+                <div style="min-width:0; flex:1;">
+                  <div style="font-size:12px; font-weight:800; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${safeName}</div>
+                  <div style="font-size:10px; color:var(--text-muted); margin-top:2px; direction:ltr; text-align:right;">${safeRp} • أُضيف: ${added}</div>
+                  <div style="font-size:10px; color:var(--text-secondary);">آخر دخول: ${lastUsed}</div>
+                </div>
+                <button type="button" onclick="MasterApp.revokePasskey('${safeId}', '${safeName}')" style="flex-shrink:0; background:rgba(239,68,68,0.1); color:var(--danger, #ef4444); border:1px solid rgba(239,68,68,0.25); border-radius:8px; padding:5px 10px; font-size:11px; font-weight:700; cursor:pointer;">
+                  إلغاء
+                </button>
+              </div>
+            `;
+          }).join('');
+        } catch (err) {
+          listEl.innerHTML = `<div style="font-size:11px; color:var(--red); text-align:center; padding:8px;">تعذر تحميل أجهزة البصمة</div>`;
+        }
+      },
+      async registerPasskey() {
+        if (!window.PublicKeyCredential || !navigator.credentials) {
+          this.showToast("المتصفح الحالي لا يدعم البصمة (Passkey / WebAuthn)", "error");
+          return;
+        }
+        const btn = document.getElementById('btn-register-passkey');
+        const nameInput = document.getElementById('passkey-device-name');
+        const deviceName = (nameInput && nameInput.value.trim()) || detectFriendlyDeviceName();
+        if (btn) btn.disabled = true;
+        try {
+          const optRes = await masterApiRequest('/api/master/passkeys/register/options', 'POST', { deviceName });
+          if (!optRes || !optRes.options || !optRes.challengeToken) {
+            throw new Error((optRes && optRes.error) || 'تعذر بدء تسجيل البصمة');
+          }
+          const pubKeyOpts = {
+            ...optRes.options,
+            challenge: b64UrlToBytes(optRes.options.challenge),
+            user: {
+              ...optRes.options.user,
+              id: b64UrlToBytes(optRes.options.user.id)
+            },
+            excludeCredentials: (optRes.options.excludeCredentials || []).map(c => ({
+              ...c,
+              id: b64UrlToBytes(c.id)
+            }))
+          };
+          const credential = await navigator.credentials.create({ publicKey: pubKeyOpts });
+          if (!credential) throw new Error('تم إلغاء تسجيل البصمة');
+
+          const transports = typeof credential.response.getTransports === 'function'
+            ? credential.response.getTransports()
+            : [];
+          const payload = {
+            challengeToken: optRes.challengeToken,
+            deviceName,
+            credential: {
+              id: credential.id,
+              rawId: bytesToB64Url(credential.rawId),
+              type: credential.type,
+              response: {
+                attestationObject: bytesToB64Url(credential.response.attestationObject),
+                clientDataJSON: bytesToB64Url(credential.response.clientDataJSON),
+                transports
+              }
+            }
+          };
+          await masterApiRequest('/api/master/passkeys/register/verify', 'POST', payload);
+          if (nameInput) nameInput.value = '';
+          this.logAudit('PASSKEY_REGISTERED', `تفعيل الدخول بالبصمة للجهاز: ${deviceName}`);
+          this.showToast(`تم تفعيل البصمة للجهاز "${deviceName}" بنجاح`, "success");
+          await this.loadPasskeysList();
+        } catch (err) {
+          const msg = (err && err.name === 'InvalidStateError')
+            ? 'هذا الجهاز مسجل بالفعل بالبصمة!'
+            : (err && err.name === 'NotAllowedError')
+              ? 'تم إلغاء تسجيل البصمة أو انتهت المهلة'
+              : ((err && err.message) || 'تعذر تفعيل البصمة');
+          this.showToast(msg, "error");
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      },
+      async revokePasskey(id, deviceName) {
+        if (!id) return;
+        const confirmed = window.confirm(`هل تريد إلغاء صلاحية الدخول بالبصمة للجهاز "${deviceName || ''}"؟`);
+        if (!confirmed) return;
+        try {
+          await masterApiRequest(`/api/master/passkeys/${encodeURIComponent(id)}`, 'DELETE');
+          this.logAudit('PASSKEY_REVOKED', `إلغاء صلاحية البصمة للجهاز: ${deviceName || id}`);
+          this.showToast("تم إلغاء الجهاز بنجاح", "success");
+          await this.loadPasskeysList();
+        } catch (err) {
+          this.showToast(err.message || "فشل إلغاء الجهاز", "error");
+        }
+      },
       // --- Server-Verified Master Auth ---
       async loginMaster(e) {
         if (e) e.preventDefault();
@@ -3378,6 +3634,7 @@
           lockEl.removeAttribute('aria-hidden');
         }
         this.closeFounderMenu();
+        this.checkPasskeyAvailability();
       },
       async logoutAllMasterDevices() {
         try {
@@ -5047,7 +5304,7 @@
       },
 
       // --- Founder Profile & GitHub Auto-Sync ---
-      openFounderMenu() {
+      openFounderMenu(focusPasskeys = false) {
         const currentName = this.getFounderName();
         const nameInput = document.getElementById('founder-input-name');
         if (nameInput) nameInput.value = currentName;
@@ -5063,8 +5320,20 @@
             : 'github_pat_... (اختياري)';
         }
 
+        const pkNameInput = document.getElementById('passkey-device-name');
+        if (pkNameInput && !pkNameInput.value) {
+          pkNameInput.placeholder = `اسم الجهاز (مثال: ${detectFriendlyDeviceName()})`;
+        }
+
         document.getElementById('modal-founder').classList.add('open');
         document.getElementById('modal-founder-backdrop').classList.add('open');
+        this.loadPasskeysList();
+        if (focusPasskeys) {
+          setTimeout(() => {
+            const sec = document.getElementById('founder-passkeys-section');
+            if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 120);
+        }
       },
       closeFounderMenu() {
         document.getElementById('modal-founder').classList.remove('open');
