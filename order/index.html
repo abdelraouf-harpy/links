@@ -117,7 +117,7 @@
   <link rel="dns-prefetch" href="https://i.ibb.co">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/order-tokens.css?v=203.1">
-  <link rel="stylesheet" href="css/order-client.css?v=204.1">
+  <link rel="stylesheet" href="css/order-client.css?v=204.7">
   <style id="harpy-critical-layout">
     /* ═══════════════════════════════════════════════════════════
        CRITICAL DEFENSIVE INLINE SHIELD (Prevents SW Cache Mismatches)
@@ -2486,7 +2486,25 @@
       </div>
 
       <h3 class="onboard-title" id="onboard-title" data-i18n="onboard_title">أهلاً بك في مطعمنا!</h3>
-      <p class="onboard-subtitle" id="onboard-subtitle" data-i18n="onboard_subtitle">سجّل اسمك ورقمك لتأكيد طلباتك بسهولة:</p>
+      <p class="onboard-subtitle" id="onboard-subtitle" data-i18n="onboard_subtitle">سجّل بياناتك مرة واحدة لتأكيد طلباتك بسهولة:</p>
+
+      <!-- Optional Profile Photo Picker -->
+      <div class="onboard-avatar-picker-row">
+        <div class="onboard-avatar-upload-wrap" id="onboard-avatar-wrap" onclick="window.triggerOnboardAvatarPicker && window.triggerOnboardAvatarPicker()" role="button" tabindex="0" title="إضافة صورة شخصية (اختياري)" aria-label="إضافة صورة شخصية">
+          <div class="onboard-avatar-circle-preview" id="onboard-avatar-preview">
+            <svg class="icon" viewBox="0 0 24 24" style="width:28px; height:28px; stroke-width:1.9;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <span class="clean-avatar-cam-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <div id="onboard-avatar-loading-ring" class="clean-avatar-loading-ring" style="display:none;" aria-hidden="true"></div>
+          <input type="file" id="onboard-avatar-file-input" accept="image/*" style="display:none;" onchange="window.handleOnboardAvatarSelected && window.handleOnboardAvatarSelected(event)">
+        </div>
+        <div class="onboard-avatar-meta">
+          <span class="onboard-avatar-hint" onclick="window.triggerOnboardAvatarPicker && window.triggerOnboardAvatarPicker()">أضف صورتك الشخصية (اختياري)</span>
+          <button type="button" id="btn-remove-onboard-avatar" class="onboard-avatar-remove-btn" style="display:none;" onclick="window.removeOnboardAvatar && window.removeOnboardAvatar()">إزالة الصورة</button>
+        </div>
+      </div>
     </div>
     <form id="customer-onboard-form" onsubmit="window.handleCustomerOnboardSubmit && window.handleCustomerOnboardSubmit(event)">
       <div class="input-luxury-group">
@@ -2505,6 +2523,15 @@
             <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           </span>
           <input type="tel" id="onboard-phone" class="input-luxury-field font-num" placeholder="" data-i18n-placeholder="field_phone_placeholder" required autocomplete="off">
+        </div>
+      </div>
+      <div class="input-luxury-group">
+        <label class="input-luxury-label" id="onboard-address-label" for="onboard-address" data-i18n="field_address">العنوان بالتفصيل (اختياري)</label>
+        <div class="input-icon-wrapper">
+          <span class="input-leading-icon">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          <input type="text" id="onboard-address" class="input-luxury-field" placeholder="المنطقة، الشارع، رقم العمارة والشقة" data-i18n-placeholder="field_address_placeholder" autocomplete="off">
         </div>
       </div>
       <div class="onboard-actions">
@@ -2851,9 +2878,9 @@
   <script src="js/core/sound-effects.js?v=203.1"></script>
   <script src="js/core/i18n.js?v=203.1"></script>
   <script src="js/core/niche-engine.js?v=203.1"></script>
-  <script src="js/store.js?v=203.8"></script>
+  <script src="js/store.js?v=204.7"></script>
   <script src="js/core/qrcode.min.js?v=203.1"></script>
-  <script src="js/client/client-core.js?v=204.1"></script>
+  <script src="js/client/client-core.js?v=204.7"></script>
   <script src="js/client/menu-view.js?v=203.5"></script>
   <script src="js/client/stories-viewer.js?v=203.1"></script>
   <script src="js/client/customizer-modal.js?v=203.8"></script></script>

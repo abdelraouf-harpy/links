@@ -2867,7 +2867,7 @@ const Store = {
     }
     if (!parsed.printerPaperSize) parsed.printerPaperSize = "80mm";
 
-    if (parsed.storeName) parsed.storeName = this.stripEmojiNoise(parsed.storeName);
+    // Preserve decorated/styled restaurant names verbatim (Unicode ornaments, fonts, symbols, emojis)
     if (parsed.storeTagline) parsed.storeTagline = this.stripEmojiNoise(parsed.storeTagline);
     if (parsed.announcementText) parsed.announcementText = this.stripEmojiNoise(parsed.announcementText);
 

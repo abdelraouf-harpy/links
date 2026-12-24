@@ -1607,6 +1607,14 @@ window.syncProfileToCheckoutInputs = syncProfileToCheckoutInputs;
 
 function saveCustomerProfile(name, phone, address = '', notes = '', lang = '') {
   if (!name && !phone && !address) return false;
+  let storedAvatar = '';
+  try {
+    const raw = localStorage.getItem('harpy_customer_profile');
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p.avatar === 'string' && p.avatar.startsWith('data:image/')) storedAvatar = p.avatar;
+    }
+  } catch(e) {}
   const current = getCustomerProfile() || {};
   const cleanName = (name !== undefined && name !== null ? String(name) : (current.name || '')).trim();
   const cleanPhone = normalizeCustomerDigits(phone !== undefined && phone !== null ? String(phone) : (current.phone || '')).trim();
@@ -1620,7 +1628,7 @@ function saveCustomerProfile(name, phone, address = '', notes = '', lang = '') {
     address: cleanAddress,
     notes: cleanNotes,
     lang: cleanLang,
-    avatar: (current && typeof current.avatar === 'string' && current.avatar.startsWith('data:image/')) ? current.avatar : '',
+    avatar: (current && typeof current.avatar === 'string' && current.avatar.startsWith('data:image/')) ? current.avatar : storedAvatar,
     updatedAt: Date.now()
   };
 
@@ -1704,11 +1712,16 @@ function openCustomerOnboardModal() {
     const profile = getCustomerProfile();
     const nameInput = document.getElementById('onboard-name');
     const phoneInput = document.getElementById('onboard-phone');
+    const addressInput = document.getElementById('onboard-address');
     if (nameInput && profile && profile.name && !nameInput.value) nameInput.value = profile.name;
     if (phoneInput && profile && profile.phone && !phoneInput.value) phoneInput.value = profile.phone;
+    if (addressInput && profile && profile.address && !addressInput.value) addressInput.value = profile.address;
+    if (typeof window.renderOnboardAvatarPreview === 'function') {
+      window.renderOnboardAvatarPreview((profile && profile.avatar) || '');
+    }
 
     setTimeout(() => {
-      if (nameInput && !nameInput.value) nameInput.focus();
+      if (nameInput && !nameInput.value && window.innerWidth > 768) nameInput.focus();
     }, 300);
   }
 }
@@ -3484,6 +3497,93 @@ window.handleCustomerAvatarSelected = async function(event) {
     if (wrap) wrap.classList.remove('is-processing');
     if (event && event.target) event.target.value = '';
   }
+};
+
+window.renderOnboardAvatarPreview = function(avatarUrl) {
+  const preview = document.getElementById('onboard-avatar-preview');
+  const rmBtn = document.getElementById('btn-remove-onboard-avatar');
+  if (!preview) return;
+  if (avatarUrl && /^data:image\/(webp|jpeg|png);base64,/.test(avatarUrl)) {
+    preview.innerHTML = `<img src="${avatarUrl}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+    preview.classList.add('has-photo');
+    if (rmBtn) rmBtn.style.display = 'inline-flex';
+  } else {
+    preview.innerHTML = `<svg class="icon" viewBox="0 0 24 24" style="width:28px; height:28px; stroke-width:1.9;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+    preview.classList.remove('has-photo');
+    if (rmBtn) rmBtn.style.display = 'none';
+  }
+};
+
+window.triggerOnboardAvatarPicker = function() {
+  const input = document.getElementById('onboard-avatar-file-input');
+  if (input) input.click();
+};
+
+window.handleOnboardAvatarSelected = async function(event) {
+  const file = event && event.target && event.target.files ? event.target.files[0] : null;
+  if (!file) return;
+  if (!file.type || !file.type.startsWith('image/')) {
+    if (typeof showToastNotification === 'function') showToastNotification('يرجى اختيار ملف صورة صالح', 'warning');
+    event.target.value = '';
+    return;
+  }
+
+  const ring = document.getElementById('onboard-avatar-loading-ring');
+  const wrap = document.getElementById('onboard-avatar-wrap');
+  if (ring) ring.style.display = 'block';
+  if (wrap) wrap.classList.add('is-processing');
+
+  try {
+    const startMs = Date.now();
+    const compressedDataUrl = await compressCustomerAvatarFile(file);
+    const elapsed = Date.now() - startMs;
+    if (elapsed < 500) await new Promise(r => setTimeout(r, 500 - elapsed));
+
+    let current = {};
+    try {
+      const raw = localStorage.getItem('harpy_customer_profile');
+      if (raw) current = JSON.parse(raw) || {};
+    } catch (e) {}
+    current.avatar = compressedDataUrl;
+    current.updatedAt = Date.now();
+    try {
+      localStorage.setItem('harpy_customer_profile', JSON.stringify(current));
+    } catch (e) {
+      throw new Error('مساحة التخزين ممتلئة على الجهاز');
+    }
+
+    window.renderOnboardAvatarPreview(compressedDataUrl);
+    if (typeof renderCleanProfileUI === 'function') renderCleanProfileUI();
+    if (typeof updateAccountDrawerProfileUI === 'function') updateAccountDrawerProfileUI();
+    if (typeof showToastNotification === 'function') {
+      showToastNotification('تم اختيار صورتك بنجاح ✨', 'success');
+    }
+  } catch (err) {
+    if (typeof showToastNotification === 'function') {
+      showToastNotification((err && err.message) || 'تعذر تجهيز الصورة', 'error');
+    }
+  } finally {
+    if (ring) ring.style.display = 'none';
+    if (wrap) wrap.classList.remove('is-processing');
+    if (event && event.target) event.target.value = '';
+  }
+};
+
+window.removeOnboardAvatar = function() {
+  let current = {};
+  try {
+    const raw = localStorage.getItem('harpy_customer_profile');
+    if (raw) current = JSON.parse(raw) || {};
+  } catch (e) {}
+  if (!current.avatar) return;
+  delete current.avatar;
+  current.updatedAt = Date.now();
+  try {
+    localStorage.setItem('harpy_customer_profile', JSON.stringify(current));
+  } catch (e) {}
+  window.renderOnboardAvatarPreview('');
+  if (typeof renderCleanProfileUI === 'function') renderCleanProfileUI();
+  if (typeof updateAccountDrawerProfileUI === 'function') updateAccountDrawerProfileUI();
 };
 
 window.removeCustomerAvatar = function() {
