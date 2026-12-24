@@ -241,7 +241,16 @@ async function handleDirectOrderSubmit(openWhatsApp = false) {
       }
       return clean;
     }),
-    customer: { name, phone, address: formattedAddress, notes },
+    customer: (() => {
+      const custObj = { name, phone, address: formattedAddress, notes };
+      try {
+        const prof = (typeof window.getCustomerProfile === 'function') ? window.getCustomerProfile() : null;
+        if (prof && typeof prof.avatar === 'string' && prof.avatar.length <= 32000 && /^data:image\/(webp|jpeg|png);base64,/.test(prof.avatar)) {
+          custObj.avatar = prof.avatar;
+        }
+      } catch (e) {}
+      return custObj;
+    })(),
     subtotal,
     discount: totalDiscounts,
     discounts: {

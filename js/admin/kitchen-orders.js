@@ -1652,13 +1652,22 @@ window.renderOrdersList = function(orders = null) {
           <!-- Column 1: Customer & Delivery Info -->
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
             <div>
-              <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:6px; display:flex; align-items:center; gap:5px;">
-                بيانات العميل والتوصيل:
+              <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:6px; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                <span>بيانات العميل والتوصيل:</span>
+                ${(() => {
+                  const s = getCustomerOrderSummary(o.customer?.phone, o.customer?.name);
+                  if (!s.totalOrders) return '';
+                  return `<span style="font-size:10px; font-weight:800; padding:1px 7px; border-radius:999px; background:${s.tierBg}; color:${s.tierColor};">${s.tierLabel} • ${s.totalOrders} طلب</span>`;
+                })()}
               </div>
               
-              <div style="font-size:14px; font-weight:900; color:var(--text-main); margin-bottom:6px; word-break:break-word;">
-                ${esc(o.customer?.name || 'عميل')}
-              </div>
+              <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="width:100%; display:flex; align-items:center; gap:10px; background:transparent; border:none; padding:4px 0 8px; margin:0; text-align:right; cursor:pointer; color:inherit;">
+                ${buildCustomerAvatarHtml(o.customer, 42)}
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:14px; font-weight:900; color:var(--text-main); word-break:break-word; line-height:1.25;">${esc(o.customer?.name || 'عميل')}</div>
+                  <div style="font-size:10.5px; font-weight:700; color:var(--primary); margin-top:2px;">عرض ملف العميل وسجل طلباته ←</div>
+                </div>
+              </button>
 
               <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
                 <span class="font-num" style="font-size:12.5px; font-weight:800; color:var(--text-main); background:var(--surface-raised); padding:3px 8px; border-radius:4px; border:1px solid var(--border);">
@@ -1944,9 +1953,13 @@ window.renderInvoicesArchive = function(orders = null) {
           <!-- Column 1: Customer & Delivery Info -->
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
             <div>
-              <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:6px;">
-                العميل: <span style="font-size:13.5px; font-weight:900; color:var(--text-main);">${custName}</span>
-              </div>
+              <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="width:100%; display:flex; align-items:center; gap:9px; background:transparent; border:none; padding:0 0 8px; margin:0; text-align:right; cursor:pointer; color:inherit;">
+                ${buildCustomerAvatarHtml(o.customer, 38)}
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:13.5px; font-weight:900; color:var(--text-main); word-break:break-word;">${custName}</div>
+                  <div style="font-size:10px; font-weight:700; color:var(--primary);">ملف العميل وإحصائياته ←</div>
+                </div>
+              </button>
 
               <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
                 <span class="font-num" style="font-size:12px; font-weight:800; color:var(--text-main); background:var(--surface-raised); padding:2px 7px; border-radius:4px; border:1px solid var(--border);">
@@ -3048,3 +3061,231 @@ function updateHeaderShiftCockpit() {
   }
 }
 window.updateHeaderShiftCockpit = updateHeaderShiftCockpit;
+
+// ── CUSTOMER AVATAR & LEAN IN-MEMORY PROFILE MODAL (ZERO EXTRA SERVER LOAD) ──
+const CUSTOMER_AVATAR_GRADIENTS = [
+  'linear-gradient(135deg, #f97316, #ea580c)',
+  'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+  'linear-gradient(135deg, #10b981, #047857)',
+  'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+  'linear-gradient(135deg, #ec4899, #be185d)',
+  'linear-gradient(135deg, #14b8a6, #0f766e)'
+];
+
+function getCustomerAvatarColor(seed) {
+  const s = String(seed || 'c');
+  let hash = 0;
+  for (let i = 0; i < s.length; i++) hash = ((hash << 5) - hash) + s.charCodeAt(i);
+  return CUSTOMER_AVATAR_GRADIENTS[Math.abs(hash) % CUSTOMER_AVATAR_GRADIENTS.length];
+}
+
+function isSafeCustomerAvatarUrl(url) {
+  if (typeof url !== 'string' || !url) return false;
+  if (url.length <= 36000 && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(url)) return true;
+  if (url.startsWith('https://') && url.length <= 512) return true;
+  return false;
+}
+
+function buildCustomerAvatarHtml(customer, sizePx = 42) {
+  const name = String((customer && customer.name) || 'عميل').trim();
+  const phone = String((customer && customer.phone) || '').trim();
+  const avatar = customer && customer.avatar;
+  const initial = (name.charAt(0) || 'ع').toUpperCase();
+  const fontSize = Math.round(sizePx * 0.42);
+  const bg = getCustomerAvatarColor(phone || name);
+  const safeName = (typeof esc === 'function') ? esc(name) : name;
+  if (isSafeCustomerAvatarUrl(avatar)) {
+    return `<div style="width:${sizePx}px;height:${sizePx}px;min-width:${sizePx}px;border-radius:50%;overflow:hidden;border:2px solid var(--primary-subtle, rgba(249,115,22,0.28));background:${bg};display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.08);"><img src="${avatar}" alt="${safeName}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.remove();this.parentNode.textContent='${initial}';"></div>`;
+  }
+  return `<div style="width:${sizePx}px;height:${sizePx}px;min-width:${sizePx}px;border-radius:50%;background:${bg};color:#ffffff;font-weight:900;font-size:${fontSize}px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.1);">${initial}</div>`;
+}
+window.buildCustomerAvatarHtml = buildCustomerAvatarHtml;
+
+function getCustomerOrderSummary(rawPhone, rawName) {
+  const normPhone = String(rawPhone || '').replace(/[^0-9]/g, '');
+  const normName = String(rawName || '').trim().toLowerCase();
+  const allOrders = (typeof Store !== 'undefined' && typeof Store.getOrders === 'function') ? (Store.getOrders() || []) : [];
+
+  const matched = allOrders.filter(o => {
+    if (!o || !o.customer) return false;
+    const oPhone = String(o.customer.phone || '').replace(/[^0-9]/g, '');
+    if (normPhone && normPhone.length >= 7 && oPhone && oPhone === normPhone) return true;
+    if (!normPhone && normName && String(o.customer.name || '').trim().toLowerCase() === normName) return true;
+    return false;
+  }).sort((a, b) => getOrderTimestamp(b) - getOrderTimestamp(a));
+
+  let totalSpent = 0;
+  let completedOrders = 0;
+  let latestAddress = '';
+  let latestAvatar = '';
+  for (const o of matched) {
+    if (o.status !== 'cancelled') {
+      totalSpent += (parseFloat(o.finalTotal) || 0);
+      if (o.status === 'delivered') completedOrders += 1;
+    }
+    if (!latestAddress && o.customer && o.customer.address) latestAddress = o.customer.address;
+    if (!latestAvatar && o.customer && isSafeCustomerAvatarUrl(o.customer.avatar)) latestAvatar = o.customer.avatar;
+  }
+  const activeOrDoneCount = matched.filter(o => o.status !== 'cancelled').length;
+  const avgOrder = activeOrDoneCount > 0 ? (totalSpent / activeOrDoneCount) : 0;
+  const lastOrderAt = matched.length > 0 ? getOrderTimestamp(matched[0]) : 0;
+
+  let tierLabel = 'عميل جديد';
+  let tierColor = '#2563eb';
+  let tierBg = 'rgba(37, 99, 235, 0.12)';
+  if (activeOrDoneCount >= 5) {
+    tierLabel = 'VIP عميل مميز';
+    tierColor = '#d97706';
+    tierBg = 'rgba(217, 119, 6, 0.14)';
+  } else if (activeOrDoneCount >= 2) {
+    tierLabel = 'عميل دائم';
+    tierColor = '#059669';
+    tierBg = 'rgba(5, 150, 105, 0.12)';
+  }
+
+  return {
+    totalOrders: activeOrDoneCount,
+    allCount: matched.length,
+    completedOrders,
+    totalSpent,
+    avgOrder,
+    lastOrderAt,
+    latestAddress,
+    latestAvatar,
+    tierLabel,
+    tierColor,
+    tierBg,
+    recentOrders: matched.slice(0, 15)
+  };
+}
+window.getCustomerOrderSummary = getCustomerOrderSummary;
+
+function ensureCustomerProfileModal() {
+  let el = document.getElementById('harpy-customer-profile-modal');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'harpy-customer-profile-modal';
+  el.style.cssText = 'position:fixed;inset:0;z-index:9990;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);';
+  el.innerHTML = `
+    <div id="harpy-customer-profile-dialog" style="width:100%;max-width:460px;max-height:86vh;overflow-y:auto;background:var(--surface,#ffffff);color:var(--text-main,#0f172a);border:1px solid var(--border,rgba(15,23,42,0.12));border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,0.28);padding:18px;box-sizing:border-box;direction:rtl;">
+      <div id="harpy-customer-profile-body"></div>
+    </div>
+  `;
+  el.addEventListener('click', (ev) => {
+    if (ev.target === el) closeCustomerProfileModal();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && el.style.display === 'flex') closeCustomerProfileModal();
+  });
+  document.body.appendChild(el);
+  return el;
+}
+
+function closeCustomerProfileModal() {
+  const el = document.getElementById('harpy-customer-profile-modal');
+  if (el) el.style.display = 'none';
+}
+window.closeCustomerProfileModal = closeCustomerProfileModal;
+
+function openCustomerProfileModal(encodedPhone, encodedName) {
+  const phone = decodeURIComponent(encodedPhone || '');
+  const name = decodeURIComponent(encodedName || 'عميل');
+  const s = getCustomerOrderSummary(phone, name);
+  const currency = (typeof Store !== 'undefined' && Store.getSettings && Store.getSettings()?.currency) || 'ج.م';
+  const cleanPhone = phone.replace(/[^0-9]/g, '');
+  const waDigits = cleanPhone.startsWith('01') ? ('2' + cleanPhone) : cleanPhone;
+  const lastDateStr = s.lastOrderAt ? new Date(s.lastOrderAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+  const safeName = (typeof esc === 'function') ? esc(name) : name;
+  const safePhone = (typeof esc === 'function') ? esc(phone || 'بدون هاتف') : (phone || 'بدون هاتف');
+  const safeAddr = (typeof esc === 'function') ? esc(s.latestAddress || 'غير مسجل') : (s.latestAddress || 'غير مسجل');
+
+  const statusLabels = {
+    pending: 'جديد', preparing: 'جاري التجهيز', ready: 'جاهز',
+    out_for_delivery: 'في الطريق', delivered: 'تم التسليم', cancelled: 'ملغي'
+  };
+
+  const recentHtml = s.recentOrders.length === 0
+    ? `<div style="text-align:center;color:var(--text-muted,#64748b);font-size:12px;padding:14px;">لا توجد طلبات مسجلة لهذا العميل</div>`
+    : s.recentOrders.map(o => {
+      const dt = getOrderTimestamp(o);
+      const dStr = dt ? new Date(dt).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' }) : '';
+      const itemCount = Array.isArray(o.items) ? o.items.reduce((acc, it) => acc + (Number(it.qty || it.quantity) || 1), 0) : 0;
+      const itemNames = Array.isArray(o.items)
+        ? o.items.slice(0, 3).map(it => (typeof esc === 'function' ? esc(it.name || '') : (it.name || ''))).filter(Boolean).join('، ')
+        : '';
+      const moreCount = Array.isArray(o.items) && o.items.length > 3 ? ` +${o.items.length - 3}` : '';
+      const stLabel = statusLabels[o.status] || o.status || '—';
+      const stColor = o.status === 'delivered' ? '#059669' : (o.status === 'cancelled' ? '#dc2626' : '#ea580c');
+      return `
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--border,rgba(15,23,42,0.08));border-radius:10px;background:var(--surface-raised,#f8fafc);">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="font-num" style="font-size:12px;font-weight:900;">${typeof esc === 'function' ? esc(o.orderId || o.id || '') : (o.orderId || o.id || '')}</span>
+              <span style="font-size:10px;font-weight:800;color:${stColor};">${stLabel}</span>
+              <span style="font-size:10px;color:var(--text-muted,#64748b);">${dStr}</span>
+            </div>
+            <div style="font-size:11px;color:var(--text-body,#475569);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${itemCount} صنف${itemNames ? `: ${itemNames}${moreCount}` : ''}
+            </div>
+          </div>
+          <div class="font-num" style="font-size:12px;font-weight:900;color:var(--primary,#f97316);white-space:nowrap;flex-shrink:0;">
+            ${(parseFloat(o.finalTotal) || 0).toFixed(0)} ${currency}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+  const modal = ensureCustomerProfileModal();
+  const body = document.getElementById('harpy-customer-profile-body');
+  if (!body) return;
+  body.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+        ${buildCustomerAvatarHtml({ name, phone, avatar: s.latestAvatar }, 58)}
+        <div style="min-width:0;">
+          <div style="font-size:16px;font-weight:900;word-break:break-word;">${safeName}</div>
+          <div class="font-num" dir="ltr" style="font-size:12px;font-weight:700;color:var(--text-muted,#64748b);text-align:right;margin-top:2px;">${safePhone}</div>
+          <span style="display:inline-block;margin-top:4px;font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:${s.tierBg};color:${s.tierColor};">${s.tierLabel}</span>
+        </div>
+      </div>
+      <button type="button" onclick="closeCustomerProfileModal()" style="width:32px;height:32px;border-radius:10px;border:1px solid var(--border,rgba(15,23,42,0.12));background:var(--surface-raised,#f1f5f9);color:var(--text-main,#0f172a);font-size:16px;font-weight:800;cursor:pointer;flex-shrink:0;" aria-label="إغلاق">×</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;">
+      <div style="padding:10px;border-radius:12px;background:var(--surface-raised,#f8fafc);border:1px solid var(--border,rgba(15,23,42,0.08));">
+        <div style="font-size:10.5px;color:var(--text-muted,#64748b);font-weight:700;">عدد الطلبات</div>
+        <div class="font-num" style="font-size:18px;font-weight:900;color:var(--primary,#f97316);margin-top:2px;">${s.totalOrders}</div>
+      </div>
+      <div style="padding:10px;border-radius:12px;background:var(--surface-raised,#f8fafc);border:1px solid var(--border,rgba(15,23,42,0.08));">
+        <div style="font-size:10.5px;color:var(--text-muted,#64748b);font-weight:700;">إجمالي الصرف</div>
+        <div class="font-num" style="font-size:17px;font-weight:900;margin-top:2px;">${s.totalSpent.toFixed(0)} <span style="font-size:11px;">${currency}</span></div>
+      </div>
+      <div style="padding:10px;border-radius:12px;background:var(--surface-raised,#f8fafc);border:1px solid var(--border,rgba(15,23,42,0.08));">
+        <div style="font-size:10.5px;color:var(--text-muted,#64748b);font-weight:700;">متوسط الطلب</div>
+        <div class="font-num" style="font-size:15px;font-weight:800;margin-top:2px;">${s.avgOrder.toFixed(0)} ${currency}</div>
+      </div>
+      <div style="padding:10px;border-radius:12px;background:var(--surface-raised,#f8fafc);border:1px solid var(--border,rgba(15,23,42,0.08));">
+        <div style="font-size:10.5px;color:var(--text-muted,#64748b);font-weight:700;">آخر طلب</div>
+        <div style="font-size:11.5px;font-weight:800;margin-top:4px;">${lastDateStr}</div>
+      </div>
+    </div>
+
+    <div style="font-size:11.5px;padding:9px 11px;border-radius:10px;background:var(--surface-raised,#f8fafc);border:1px solid var(--border,rgba(15,23,42,0.08));margin-bottom:12px;line-height:1.45;">
+      <strong style="color:var(--text-main,#0f172a);">آخر عنوان:</strong> ${safeAddr}
+    </div>
+
+    ${cleanPhone ? `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+        <a href="tel:${cleanPhone}" style="text-decoration:none;text-align:center;padding:9px;border-radius:10px;background:var(--primary,#f97316);color:#fff;font-size:12px;font-weight:800;">اتصال مباشر</a>
+        <a href="https://wa.me/${waDigits}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;padding:9px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#059669;font-size:12px;font-weight:800;">واتساب</a>
+      </div>
+    ` : ''}
+
+    <div style="font-size:12px;font-weight:800;margin-bottom:8px;">ملخص آخر الطلبات (بدون صور لتوفير البيانات):</div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      ${recentHtml}
+    </div>
+  `;
+  modal.style.display = 'flex';
+}
+window.openCustomerProfileModal = openCustomerProfileModal;

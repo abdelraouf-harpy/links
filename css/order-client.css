@@ -8879,3 +8879,52 @@ html[dir="ltr"] .preview-desc {
 .clean-settings-list .clean-setting-row:last-child {
   border-bottom: none !important;
 }
+
+/* ── Optional Customer Avatar Upload & Premium Processing Ring ── */
+.clean-avatar-upload-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  border-radius: 50%;
+  transition: transform 0.18s ease;
+}
+.clean-avatar-upload-wrap:active {
+  transform: scale(0.95);
+}
+.clean-avatar-upload-wrap .clean-avatar-circle {
+  overflow: hidden;
+  transition: filter 0.25s ease, opacity 0.25s ease;
+}
+.clean-avatar-upload-wrap.is-processing .clean-avatar-circle {
+  filter: brightness(0.75) blur(1px);
+}
+.clean-avatar-cam-badge {
+  position: absolute;
+  bottom: -2px;
+  left: -2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  border: 2px solid var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.clean-avatar-loading-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 106, 0, 0.18);
+  border-top-color: var(--primary);
+  animation: harpyAvatarSpin 0.8s linear infinite;
+  pointer-events: none;
+}
+@keyframes harpyAvatarSpin {
+  to { transform: rotate(360deg); }
+}

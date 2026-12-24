@@ -1620,6 +1620,7 @@ function saveCustomerProfile(name, phone, address = '', notes = '', lang = '') {
     address: cleanAddress,
     notes: cleanNotes,
     lang: cleanLang,
+    avatar: (current && typeof current.avatar === 'string' && current.avatar.startsWith('data:image/')) ? current.avatar : '',
     updatedAt: Date.now()
   };
 
@@ -2039,10 +2040,21 @@ function renderCleanProfileUI() {
       phoneEl.style.textAlign = 'start';
     }
     if (avatarChar) {
-      const initial = (profile.name.trim().charAt(0) || 'ع').toUpperCase();
-      avatarChar.textContent = initial;
+      if (profile.avatar && /^data:image\/(webp|jpeg|png);base64,/.test(profile.avatar)) {
+        avatarChar.innerHTML = `<img src="${profile.avatar}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+      } else {
+        const initial = (profile.name.trim().charAt(0) || 'ع').toUpperCase();
+        avatarChar.textContent = initial;
+      }
     }
+    const rmBtn = document.getElementById('btn-remove-customer-avatar');
+    if (rmBtn) rmBtn.style.display = (profile.avatar ? 'inline-flex' : 'none');
   } else {
+    const rmBtn = document.getElementById('btn-remove-customer-avatar');
+    if (rmBtn) rmBtn.style.display = (profile && profile.avatar ? 'inline-flex' : 'none');
+    if (avatarChar && profile && profile.avatar && /^data:image\/(webp|jpeg|png);base64,/.test(profile.avatar)) {
+      avatarChar.innerHTML = `<img src="${profile.avatar}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+    }
     if (nameEl) {
       nameEl.textContent = (typeof window.t === 'function' ? window.t('val_guest_user', 'عميلنا العزيز') : 'عميلنا العزيز');
       nameEl.style.textAlign = 'start';
@@ -3375,5 +3387,116 @@ window.declineAgeGate18 = function() {
   if (declineBtn) {
     declineBtn.textContent = 'مراجعة خيار التأكيد';
     declineBtn.onclick = () => window.checkAgeGate18 && window.checkAgeGate18();
+  }
+};
+
+// ── OPTIONAL CUSTOMER AVATAR UPLOAD & SMART COMPRESSION ─────────────────
+window.triggerCustomerAvatarPicker = function() {
+  const input = document.getElementById('clean-avatar-file-input');
+  if (input) input.click();
+};
+
+function compressCustomerAvatarFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('صيغة الصورة غير مدعومة'));
+      img.onload = () => {
+        const size = 160;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return reject(new Error('المتصفح لا يدعم معالجة الصور'));
+
+        // Smart square center-crop with high-quality smoothing
+        const srcMin = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+        const sx = Math.max(0, ((img.naturalWidth || img.width) - srcMin) / 2);
+        const sy = Math.max(0, ((img.naturalHeight || img.height) - srcMin) / 2);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, sx, sy, srcMin, srcMin, 0, 0, size, size);
+
+        // Adaptive WebP compression (fallback JPEG) targeting <= 24KB data URL
+        let best = '';
+        const formats = ['image/webp', 'image/jpeg'];
+        for (const fmt of formats) {
+          for (const q of [0.84, 0.74, 0.64, 0.54]) {
+            const candidate = canvas.toDataURL(fmt, q);
+            if (candidate && candidate.startsWith(`data:${fmt};base64,`)) {
+              best = candidate;
+              if (candidate.length <= 24000) return resolve(candidate);
+            }
+          }
+        }
+        if (best && best.length <= 32000) return resolve(best);
+        reject(new Error('حجم الصورة كبير جداً، جرّب صورة أبسط'));
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+window.handleCustomerAvatarSelected = async function(event) {
+  const file = event && event.target && event.target.files ? event.target.files[0] : null;
+  if (!file) return;
+  if (!file.type || !file.type.startsWith('image/')) {
+    if (typeof showToastNotification === 'function') showToastNotification('يرجى اختيار ملف صورة صالح', 'warning');
+    event.target.value = '';
+    return;
+  }
+
+  const ring = document.getElementById('clean-avatar-loading-ring');
+  const wrap = ring ? ring.closest('.clean-avatar-upload-wrap') : null;
+  if (ring) ring.style.display = 'block';
+  if (wrap) wrap.classList.add('is-processing');
+
+  try {
+    const startMs = Date.now();
+    const compressedDataUrl = await compressCustomerAvatarFile(file);
+    // Keep a smooth, intentional ~650ms processing shimmer so the transition feels crisp & premium
+    const elapsed = Date.now() - startMs;
+    if (elapsed < 650) await new Promise(r => setTimeout(r, 650 - elapsed));
+
+    const current = getCustomerProfile() || {};
+    current.avatar = compressedDataUrl;
+    current.updatedAt = Date.now();
+    try {
+      localStorage.setItem('harpy_customer_profile', JSON.stringify(current));
+    } catch (e) {
+      throw new Error('مساحة التخزين ممتلئة على الجهاز');
+    }
+
+    if (typeof renderCleanProfileUI === 'function') renderCleanProfileUI();
+    if (typeof updateAccountDrawerProfileUI === 'function') updateAccountDrawerProfileUI();
+    if (typeof showToastNotification === 'function') {
+      showToastNotification('تم تجهيز صورتك وحفظها بأفضل جودة وحجم خفيف ✨', 'success');
+    }
+  } catch (err) {
+    if (typeof showToastNotification === 'function') {
+      showToastNotification((err && err.message) || 'تعذر تجهيز الصورة', 'error');
+    }
+  } finally {
+    if (ring) ring.style.display = 'none';
+    if (wrap) wrap.classList.remove('is-processing');
+    if (event && event.target) event.target.value = '';
+  }
+};
+
+window.removeCustomerAvatar = function() {
+  const current = getCustomerProfile() || {};
+  if (!current.avatar) return;
+  delete current.avatar;
+  current.updatedAt = Date.now();
+  try {
+    localStorage.setItem('harpy_customer_profile', JSON.stringify(current));
+  } catch (e) {}
+  if (typeof renderCleanProfileUI === 'function') renderCleanProfileUI();
+  if (typeof updateAccountDrawerProfileUI === 'function') updateAccountDrawerProfileUI();
+  if (typeof showToastNotification === 'function') {
+    showToastNotification('تمت إزالة الصورة الشخصية', 'info');
   }
 };

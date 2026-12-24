@@ -6,7 +6,7 @@ try {
   console.warn("[SW] OneSignal worker import notice:", e);
 }
 
-const CACHE_NAME = 'order-pwa-v204.0';
+const CACHE_NAME = 'order-pwa-v204.1';
 const IMAGE_CACHE_NAME = 'order-images-v6';
 const ASSETS_TO_CACHE = [
   './',
@@ -43,7 +43,7 @@ const ASSETS_TO_CACHE = [
   './assets/portfolio/facebook_profile_logo.png',
   './assets/portfolio/01_Logo_and_Branding/order_logo_vector.svg',
   './css/order-tokens.css?v=203.1',
-  './css/order-client.css?v=204.0',
+  './css/order-client.css?v=204.1',
   './css/order-admin.css?v=203.7',
   './css/portfolio.css?v=189.0',
   './js/core/demo-seed-data.js?v=203.1',
@@ -54,7 +54,7 @@ const ASSETS_TO_CACHE = [
   './js/store.js?v=203.8',
   './js/admin/admin-core.js?v=203.1',
   './js/admin/admin-auth.js?v=203.1',
-  './js/admin/kitchen-orders.js?v=203.1',
+  './js/admin/kitchen-orders.js?v=204.1',
   './js/admin/inventory-manager.js?v=203.1',
   './js/admin/catalog-manager.js?v=203.8',
   './js/admin/category-manager.js?v=203.1',
@@ -63,12 +63,12 @@ const ASSETS_TO_CACHE = [
   './js/admin/settings-manager.js?v=203.1',
   './js/admin/pos-terminal.js?v=203.8',
   './js/admin/admin-push.js?v=203.1',
-  './js/client/client-core.js?v=203.1',
+  './js/client/client-core.js?v=204.1',
   './js/client/menu-view.js?v=203.5',
   './js/client/stories-viewer.js?v=203.1',
   './js/client/customizer-modal.js?v=203.8',
   './js/client/cart-ledger.js?v=203.9',
-  './js/client/order-tracking.js?v=203.1',
+  './js/client/order-tracking.js?v=204.1',
   './js/portfolio.js?v=8.0',
   './js/app.js?v=203.1',
   './js/admin.js?v=203.1',
