@@ -803,12 +803,33 @@
 }
 .order-card-header-row {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
   border-bottom: 1px solid var(--border);
   padding-bottom: 10px;
+}
+.order-card-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.order-card-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.order-card-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
 }
 .order-id-chip {
   font-size: 13px;
@@ -3028,6 +3049,10 @@ html.admin-unlocked #login-modal-backdrop {
   }
   .order-card-header-row {
     padding-bottom: 8px !important;
+    gap: 6px !important;
+  }
+  .order-card-footer-row {
+    padding-top: 8px !important;
     gap: 6px !important;
   }
 

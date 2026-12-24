@@ -1601,26 +1601,29 @@ window.renderOrdersList = function(orders = null) {
       </div>
     `).join('');
 
-    const phoneRaw = (o.customer?.phone || '').replace(/[^0-9]/g, '');
-    const waUrl = phoneRaw ? `https://wa.me/${phoneRaw.startsWith('0') ? '2' + phoneRaw : phoneRaw}?text=${encodeURIComponent(`مرحباً أستاذ ${o.customer?.name || ''}، بخصوص طلبك رقم ${safeOrderId} من ${isStoreMode ? 'المتجر' : 'المطعم'}`)}` : '#';
-    const telUrl = phoneRaw ? `tel:${phoneRaw}` : '#';
     const isWalletPayment = o.paymentMethod === 'wallet';
 
     return `
       <div class="order-card-pro" data-order-id="${esc(safeOrderId)}">
         
-        <!-- Header: Order ID, Time, Progression Action & Status Sheet Trigger -->
+        <!-- Header: Top Row (Order ID, Type & Top-Corner Delete X) + Workflow Actions -->
         <div class="order-card-header-row">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span class="order-id-chip font-num">${esc(safeOrderId)}</span>
-            <span class="order-type-tag ${fInfo.tagClass}">${fInfo.badgeText}</span>
-            <span class="order-time-chip">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              ${timeStr}
-            </span>
+          <div class="order-card-top-bar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0;">
+              <span class="order-id-chip font-num">${esc(safeOrderId)}</span>
+              <span class="order-type-tag ${fInfo.tagClass}">${fInfo.badgeText}</span>
+            </div>
+
+            <!-- Delete Button (Pinned Top) -->
+            <button type="button" class="btn-order-delete-chic" onclick="confirmDeleteOrder('${safeOrderId}')" title="حذف هذا الطلب نهائياً" aria-label="حذف الطلب">
+              <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
           </div>
 
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-start; width:100%;">
+          <div class="order-card-actions-bar">
             ${nextActionBtnHtml}
 
             <!-- Custom Status Sheet Trigger -->
@@ -1628,20 +1631,6 @@ window.renderOrdersList = function(orders = null) {
               ${statusBadge.icon}
               <span>${statusBadge.text}</span>
               <span style="font-size:10px; margin-right:2px; opacity:0.8;">▾</span>
-            </button>
-
-            <!-- Instant Thermal Print Button -->
-            <button type="button" class="btn btn-ghost btn-sm" onclick="printOrderReceipt('${safeOrderId}')" style="padding:5px 9px; font-size:11px; font-weight:800; border:1px solid var(--border); color:var(--text-main); background:var(--surface-raised); display:inline-flex; align-items:center; gap:4px;" title="طباعة بون الفاتورة الحرارية">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
-              <span>طباعة</span>
-            </button>
-
-            <!-- Delete Button -->
-            <button type="button" class="btn-order-delete-chic" onclick="confirmDeleteOrder('${safeOrderId}')" style="margin-right:auto;" title="حذف هذا الطلب نهائياً" aria-label="حذف الطلب">
-              <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
             </button>
           </div>
         </div>
@@ -1667,28 +1656,12 @@ window.renderOrdersList = function(orders = null) {
                         ${badgeHtml ? `<div style="margin-top:3px;">${badgeHtml}</div>` : ''}
                       </div>
                     </button>
-                    <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex-shrink:0;padding:5px 10px;border-radius:8px;background:var(--primary-subtle);border:1px solid var(--border-highlight, rgba(249,115,22,0.28));color:var(--primary);font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">
-                      ملف العميل ←
+                    <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex-shrink:0;padding:5px 11px;border-radius:8px;background:var(--primary-subtle);border:1px solid var(--border-highlight, rgba(249,115,22,0.28));color:var(--primary);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">
+                      ملف العميل
                     </button>
                   </div>
                 `;
               })()}
-
-              <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
-                <span class="font-num" style="font-size:12.5px; font-weight:800; color:var(--text-main); background:var(--surface-raised); padding:3px 8px; border-radius:4px; border:1px solid var(--border);">
-                  ${esc(o.customer?.phone || 'بدون هاتف')}
-                </span>
-                ${phoneRaw ? `
-                  <a href="${telUrl}" class="btn btn-ghost btn-sm" style="padding:3px 8px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px;" title="اتصال بالعميل">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                    اتصال
-                  </a>
-                  <a href="${waUrl}" target="_blank" class="btn btn-ghost btn-sm" style="padding:3px 8px; font-size:11px; color:var(--accent-wa); font-weight:800; display:inline-flex; align-items:center; gap:4px;" title="محادثة واتساب">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                    واتساب
-                  </a>
-                ` : ''}
-              </div>
 
               <div style="font-size:12px; color:var(--text-body); line-height:1.45; margin-bottom:6px; background:var(--surface-raised); padding:6px 10px; border-radius:6px; word-break:break-word;">
                 <span style="font-weight:800; color:var(--text-main);">العنوان: </span>
@@ -1759,6 +1732,19 @@ window.renderOrdersList = function(orders = null) {
 
           </div>
 
+        </div>
+
+        <!-- Footer: Date/Time & Instant Thermal Print -->
+        <div class="order-card-footer-row">
+          <span class="order-time-chip">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ${timeStr}
+          </span>
+
+          <button type="button" class="btn btn-ghost btn-sm" onclick="printOrderReceipt('${safeOrderId}')" style="padding:6px 12px; font-size:11.5px; font-weight:800; border:1px solid var(--border); color:var(--text-main); background:var(--surface); display:inline-flex; align-items:center; gap:5px; border-radius:8px;" title="طباعة بون الفاتورة الحرارية">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            <span>طباعة</span>
+          </button>
         </div>
 
       </div>
@@ -1902,52 +1888,40 @@ window.renderInvoicesArchive = function(orders = null) {
     `).join('');
 
     const isStoreArch = !!(window.NicheEngine && NicheEngine.isStoreMode());
-    const phoneRaw = (o.customer?.phone || '').replace(/[^0-9]/g, '');
     const custName = esc(o.customer?.name || 'عميل');
-    const custPhone = esc(o.customer?.phone || 'بدون هاتف');
     const custAddress = esc(o.customer?.address || (isStoreArch ? 'استلام من المتجر' : 'استلام من المطعم'));
     const deliveryZone = esc(o.deliveryZone || 'السعر الموحد');
     const safeReceiptUrl = (o.receiptUrl && typeof o.receiptUrl === 'string' && (o.receiptUrl.startsWith('http') || o.receiptUrl.startsWith('data:image/'))) ? esc(o.receiptUrl) : '';
-    const waUrl = phoneRaw ? `https://wa.me/${phoneRaw.startsWith('0') ? '2' + phoneRaw : phoneRaw}?text=${encodeURIComponent(`مرحباً أستاذ ${o.customer?.name || ''}، بخصوص فاتورتك رقم ${safeOrderId} من ${isStoreArch ? 'المتجر' : 'المطعم'}`)}` : '#';
-    const telUrl = phoneRaw ? `tel:${phoneRaw}` : '#';
     const isWalletPayment = o.paymentMethod === 'wallet';
 
     return `
       <div class="order-card-pro" data-order-id="${safeOrderId}" style="opacity:${isDelivered ? '1' : '0.85'}; border-color:${isDelivered ? 'var(--success-subtle)' : 'var(--danger-subtle)'};">
         
-        <!-- Header: Order ID, Time, Archive Badge, Reprint & Reopen Actions -->
+        <!-- Header: Top Row (Order ID, Type, Status & Top-Corner Delete X) + Reopen Action -->
         <div class="order-card-header-row">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span class="order-id-chip font-num">${safeOrderId}</span>
-            <span class="order-type-tag ${fInfo.tagClass}">${fInfo.badgeText}</span>
-            <span class="order-time-chip">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              ${timeStr}
-            </span>
-            <span style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; ${isDelivered ? 'background:var(--success-subtle); color:var(--success); border:1px solid var(--success-subtle);' : 'background:var(--danger-subtle); color:var(--danger); border:1px solid var(--danger-subtle);'}">
-              ${isDelivered ? 'تم التسليم بنجاح' : 'ملغي'}
-            </span>
-          </div>
+          <div class="order-card-top-bar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0;">
+              <span class="order-id-chip font-num">${safeOrderId}</span>
+              <span class="order-type-tag ${fInfo.tagClass}">${fInfo.badgeText}</span>
+              <span style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; ${isDelivered ? 'background:var(--success-subtle); color:var(--success); border:1px solid var(--success-subtle);' : 'background:var(--danger-subtle); color:var(--danger); border:1px solid var(--danger-subtle);'}">
+                ${isDelivered ? 'تم التسليم بنجاح' : 'ملغي'}
+              </span>
+            </div>
 
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <!-- Instant Thermal Print Button -->
-            <button type="button" class="btn btn-ghost btn-sm" onclick="printOrderReceipt('${cleanId}')" style="padding:5px 9px; font-size:11px; font-weight:800; border:1px solid var(--border); color:var(--text-main); background:var(--surface-raised); display:inline-flex; align-items:center; gap:4px;" title="إعادة طباعة بون الفاتورة الحرارية">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
-              <span>طباعة الفاتورة</span>
-            </button>
-
-            <!-- Reopen to Kitchen / Active Queue Button -->
-            <button type="button" class="btn btn-ghost btn-sm" onclick="reopenOrderToKitchen('${cleanId}')" style="padding:5px 9px; font-size:11px; font-weight:800; border:1px solid var(--border); color:var(--text-main); background:var(--surface-raised); display:inline-flex; align-items:center; gap:4px;" title="${(window.NicheEngine && NicheEngine.isStoreMode()) ? 'إعادة فتح الطلب وإرجاعه لقائمة الطلبات النشطة' : 'إعادة فتح الطلب وإرجاعه لشاشة المطبخ النشطة'}">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-              <span>${(window.NicheEngine && NicheEngine.isStoreMode()) ? 'إعادة للتجهيز' : 'إعادة للمطبخ'}</span>
-            </button>
-
-            <!-- Delete Button -->
-            <button type="button" class="btn-order-delete-chic" onclick="confirmDeleteOrder('${cleanId}')" style="margin-right:auto;" title="حذف الفاتورة نهائياً من الأرشيف" aria-label="حذف الفاتورة">
+            <!-- Delete Button (Pinned Top) -->
+            <button type="button" class="btn-order-delete-chic" onclick="confirmDeleteOrder('${cleanId}')" title="حذف الفاتورة نهائياً من الأرشيف" aria-label="حذف الفاتورة">
               <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
               </svg>
+            </button>
+          </div>
+
+          <div class="order-card-actions-bar">
+            <!-- Reopen to Kitchen / Active Queue Button -->
+            <button type="button" class="btn btn-ghost btn-sm" onclick="reopenOrderToKitchen('${cleanId}')" style="padding:5px 10px; font-size:11px; font-weight:800; border:1px solid var(--border); color:var(--text-main); background:var(--surface); display:inline-flex; align-items:center; gap:4px; border-radius:8px;" title="${(window.NicheEngine && NicheEngine.isStoreMode()) ? 'إعادة فتح الطلب وإرجاعه لقائمة الطلبات النشطة' : 'إعادة فتح الطلب وإرجاعه لشاشة المطبخ النشطة'}">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+              <span>${(window.NicheEngine && NicheEngine.isStoreMode()) ? 'إعادة للتجهيز' : 'إعادة للمطبخ'}</span>
             </button>
           </div>
         </div>
@@ -1973,22 +1947,12 @@ window.renderInvoicesArchive = function(orders = null) {
                         ${badgeHtml ? `<div style="margin-top:3px;">${badgeHtml}</div>` : ''}
                       </div>
                     </button>
-                    <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex-shrink:0;padding:5px 10px;border-radius:8px;background:var(--primary-subtle);border:1px solid var(--border-highlight, rgba(249,115,22,0.28));color:var(--primary);font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">
-                      ملف العميل ←
+                    <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex-shrink:0;padding:5px 11px;border-radius:8px;background:var(--primary-subtle);border:1px solid var(--border-highlight, rgba(249,115,22,0.28));color:var(--primary);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">
+                      ملف العميل
                     </button>
                   </div>
                 `;
               })()}
-
-              <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
-                <span class="font-num" style="font-size:12px; font-weight:800; color:var(--text-main); background:var(--surface-raised); padding:2px 7px; border-radius:4px; border:1px solid var(--border);">
-                  ${custPhone}
-                </span>
-                ${phoneRaw ? `
-                  <a href="${telUrl}" class="btn btn-ghost btn-sm" style="padding:2px 6px; font-size:10.5px; font-weight:700;">اتصال</a>
-                  <a href="${waUrl}" target="_blank" class="btn btn-ghost btn-sm" style="padding:2px 6px; font-size:10.5px; color:var(--accent-wa); font-weight:800;">واتساب</a>
-                ` : ''}
-              </div>
 
               <div style="font-size:11.5px; color:var(--text-body); line-height:1.4; margin-bottom:6px; background:var(--surface-raised); padding:5px 8px; border-radius:6px;">
                 <span style="font-weight:800; color:var(--text-main);">العنوان: </span>
@@ -2042,6 +2006,19 @@ window.renderInvoicesArchive = function(orders = null) {
             </div>
           </div>
 
+        </div>
+
+        <!-- Footer: Date/Time & Instant Thermal Print -->
+        <div class="order-card-footer-row">
+          <span class="order-time-chip">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ${timeStr}
+          </span>
+
+          <button type="button" class="btn btn-ghost btn-sm" onclick="printOrderReceipt('${cleanId}')" style="padding:6px 12px; font-size:11.5px; font-weight:800; border:1px solid var(--border); color:var(--text-main); background:var(--surface); display:inline-flex; align-items:center; gap:5px; border-radius:8px;" title="إعادة طباعة بون الفاتورة الحرارية">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            <span>طباعة الفاتورة</span>
+          </button>
         </div>
 
       </div>
@@ -3212,10 +3189,9 @@ function openCustomerProfileModal(encodedPhone, encodedName) {
   const s = getCustomerOrderSummary(phone, name);
   const currency = (typeof Store !== 'undefined' && Store.getSettings && Store.getSettings()?.currency) || 'ج.م';
   const cleanPhone = phone.replace(/[^0-9]/g, '');
-  const waDigits = cleanPhone.startsWith('01') ? ('2' + cleanPhone) : cleanPhone;
+  const waDigits = cleanPhone.startsWith('0') ? ('2' + cleanPhone) : cleanPhone;
   const lastDateStr = s.lastOrderAt ? new Date(s.lastOrderAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '—';
   const safeName = (typeof esc === 'function') ? esc(name) : name;
-  const safePhone = (typeof esc === 'function') ? esc(phone || 'بدون هاتف') : (phone || 'بدون هاتف');
   const safeAddr = (typeof esc === 'function') ? esc(s.latestAddress || 'غير مسجل') : (s.latestAddress || 'غير مسجل');
 
   const statusLabels = {
@@ -3263,8 +3239,7 @@ function openCustomerProfileModal(encodedPhone, encodedName) {
         ${buildCustomerAvatarHtml({ name, phone, avatar: s.latestAvatar }, 58)}
         <div style="min-width:0;">
           <div style="font-size:16px;font-weight:900;word-break:break-word;">${safeName}</div>
-          <div class="font-num" dir="ltr" style="font-size:12px;font-weight:700;color:var(--text-muted,#64748b);text-align:right;margin-top:2px;">${safePhone}</div>
-          <span style="display:inline-block;margin-top:4px;font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:${s.tierBg};color:${s.tierColor};">${s.tierLabel}</span>
+          <span style="display:inline-block;margin-top:5px;font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:${s.tierBg};color:${s.tierColor};">${s.tierLabel}</span>
         </div>
       </div>
       <button type="button" onclick="closeCustomerProfileModal()" style="width:32px;height:32px;border-radius:10px;border:1px solid var(--border,rgba(15,23,42,0.12));background:var(--surface-raised,#f1f5f9);color:var(--text-main,#0f172a);font-size:16px;font-weight:800;cursor:pointer;flex-shrink:0;" aria-label="إغلاق">×</button>
@@ -3295,8 +3270,14 @@ function openCustomerProfileModal(encodedPhone, encodedName) {
 
     ${cleanPhone ? `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
-        <a href="tel:${cleanPhone}" style="text-decoration:none;text-align:center;padding:9px;border-radius:10px;background:var(--primary,#f97316);color:#fff;font-size:12px;font-weight:800;">اتصال مباشر</a>
-        <a href="https://wa.me/${waDigits}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;padding:9px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#059669;font-size:12px;font-weight:800;">واتساب</a>
+        <a href="tel:${cleanPhone}" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:10px;background:var(--primary,#f97316);color:#fff;font-size:12px;font-weight:800;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>اتصال مباشر</span>
+        </a>
+        <a href="https://wa.me/${waDigits}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#059669;font-size:12px;font-weight:800;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>واتساب</span>
+        </a>
       </div>
     ` : ''}
 
