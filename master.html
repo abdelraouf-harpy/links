@@ -336,6 +336,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       border-bottom: 1px solid var(--divider);
       margin-bottom: 14px;
     }
@@ -343,7 +344,8 @@
     .header-brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 7px;
+      min-width: 0;
     }
     .header-logo-wrap {
       width: 38px;
@@ -379,49 +381,61 @@
     }
     .header-app-title {
       font-family: var(--font-en);
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
       color: var(--text-primary);
       letter-spacing: -0.3px;
       line-height: 1;
+      white-space: nowrap;
     }
     .header-brand-accent {
       color: var(--primary);
       font-weight: 900;
     }
     .header-master-badge {
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 800;
       color: var(--primary);
       background: var(--primary-subtle);
       border: 1px solid var(--border-highlight);
-      padding: 2px 6px;
+      padding: 2px 5px;
       border-radius: 6px;
       font-family: var(--font-en);
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       line-height: 1;
+      flex-shrink: 0;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .header-primary-btn {
-      height: 34px;
-      padding: 0 11px;
+      height: 33px;
+      padding: 0 10px;
       border-radius: 17px;
       background: var(--primary-gradient);
       color: #FFFFFF;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 4px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
       box-shadow: 0 2px 8px rgba(255, 106, 0, 0.35);
       transition: transform 0.12s ease;
+    }
+    @media (max-width: 400px) {
+      .header-logo-wrap { width: 32px; height: 32px; }
+      .header-app-title { font-size: 14.5px; }
+      .header-master-badge { font-size: 8px; padding: 2px 4px; }
+      .header-primary-btn { height: 32px; padding: 0 9px; font-size: 11px; }
+      .header-avatar-btn { width: 32px; height: 32px; }
     }
     .header-primary-btn:active {
       transform: scale(0.95);
@@ -541,13 +555,14 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-light);
       border-radius: 14px;
-      height: 68px;
-      padding: 0 12px;
+      min-height: 70px;
+      padding: 10px 11px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       cursor: pointer;
       position: relative;
+      overflow: hidden;
       transition: background 0.12s ease, border-color 0.12s ease;
       box-shadow: 0 2px 6px rgba(0,0,0,0.02);
     }
@@ -595,28 +610,34 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
+      gap: 3px;
+      overflow: hidden;
     }
     .tenant-name-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 4px 6px;
       line-height: 1.25;
+      min-width: 0;
     }
     .tenant-name {
-      font-size: 14.5px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 800;
       color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 100%;
     }
     .tenant-tag {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       padding: 1.5px 6px;
       border-radius: 8px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .tenant-tag.tag-active {
       background: var(--teal-dim);
@@ -1320,38 +1341,48 @@
     }
     .bill-row-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
+      gap: 10px;
+    }
+    .bill-row-top > div:first-child {
+      flex: 1;
+      min-width: 0;
     }
     .bill-name {
       font-size: 14.5px;
       font-weight: 700;
       color: var(--text-primary);
+      word-break: break-word;
     }
     .bill-price {
       font-size: 14.5px;
       font-weight: 800;
       color: var(--primary);
       font-family: var(--font-en);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .bill-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       margin-top: 2px;
     }
     .bill-btn-pay {
-      flex: 1.2;
+      flex: 1.15;
+      min-width: 0;
       height: 35px;
+      padding: 0 8px;
       border-radius: 9px;
       background: var(--primary-gradient);
       color: #FFFFFF;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
       box-shadow: 0 2px 6px rgba(255, 106, 0, 0.25);
       font-family: inherit;
@@ -1363,18 +1394,20 @@
       transform: scale(0.97);
     }
     .bill-btn-edit {
-      flex: 1.1;
+      flex: 1.15;
+      min-width: 0;
       height: 35px;
+      padding: 0 8px;
       border-radius: 9px;
       background: var(--bg-surface);
       border: 1px solid var(--border-light);
       color: var(--text-primary);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
       font-family: inherit;
       white-space: nowrap;
@@ -1385,19 +1418,20 @@
       color: var(--primary);
     }
     .bill-btn-wa {
-      flex: 0.9;
+      flex: 0.85;
+      min-width: 0;
       height: 35px;
-      padding: 0 10px;
+      padding: 0 8px;
       border-radius: 9px;
       background: var(--teal-dim);
       border: 1px solid var(--teal);
       color: var(--teal);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
       text-decoration: none !important;
       white-space: nowrap;
@@ -1466,12 +1500,13 @@
     }
     .settings-actions-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
     .settings-action-btn {
-      height: 34px;
-      border-radius: 9px;
+      min-height: 38px;
+      padding: 6px 8px;
+      border-radius: 10px;
       border: 1px solid var(--border-light);
       background: var(--bg-surface);
       color: var(--text-primary);
@@ -1480,12 +1515,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
       transition: all 0.15s ease;
       font-family: inherit;
       width: 100%;
-      white-space: nowrap;
+      min-width: 0;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.25;
+      overflow: hidden;
+    }
+    .settings-actions-grid .settings-action-btn:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
     .settings-action-btn:hover, .settings-action-btn:active {
       border-color: var(--primary);
@@ -1927,23 +1969,23 @@
         <div class="settings-card-sub">إدارة رقم المرور السري للمؤسس وتحميل النسخ الاحتياطية السحابية الكاملة.</div>
         <div class="settings-actions-grid">
           <button type="button" class="settings-action-btn" onclick="MasterApp.openFounderMenu()">
-            <span class="svg-icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
-            <span>إعدادات المؤسس والأمان</span>
+            <span class="svg-icon" style="width:14px;height:14px;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
+            <span>إعدادات المؤسس</span>
           </button>
           <button type="button" class="settings-action-btn" onclick="MasterApp.openFounderMenu(true)">
-            <span class="svg-icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"></path><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path><path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path><path d="M9 6.8a6 6 0 0 1 9 5.2"></path></svg></span>
-            <span>أجهزة البصمة (Passkeys)</span>
+            <span class="svg-icon" style="width:14px;height:14px;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"></path><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path><path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path><path d="M9 6.8a6 6 0 0 1 9 5.2"></path></svg></span>
+            <span>أجهزة البصمة</span>
           </button>
           <button type="button" class="settings-action-btn" onclick="MasterApp.exportAllBackup()">
-            <span class="svg-icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></span>
+            <span class="svg-icon" style="width:14px;height:14px;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></span>
             <span>نسخة احتياطية</span>
           </button>
           <button type="button" class="settings-action-btn" onclick="MasterApp.openSocialPreviewManager()">
-            <span class="svg-icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></span>
-            <span>كروت وروابط السوشيال</span>
+            <span class="svg-icon" style="width:14px;height:14px;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></span>
+            <span>كروت السوشيال</span>
           </button>
           <button type="button" class="settings-action-btn" onclick="MasterApp.triggerGitHubSync(true)">
-            <span class="svg-icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg></span>
+            <span class="svg-icon" style="width:14px;height:14px;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg></span>
             <span>مزامنة ملفات السيرفر</span>
           </button>
         </div>
