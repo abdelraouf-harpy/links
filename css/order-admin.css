@@ -3364,18 +3364,18 @@ html[dir="ltr"] .admin-drawer.open {
   margin-top: 4px;
 }
 .admin-drawer-nav .admin-tab-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
   justify-content: flex-start !important;
-  gap: 11px;
-  padding: 11px 13px;
-  border-radius: 12px;
+  gap: 11px !important;
+  padding: 11px 14px !important;
+  border-radius: 12px !important;
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.88rem !important;
   font-weight: 700;
   text-align: right !important;
   cursor: pointer;
@@ -3384,8 +3384,8 @@ html[dir="ltr"] .admin-drawer.open {
   box-sizing: border-box;
 }
 .admin-drawer-nav .admin-tab-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 18px !important;
+  height: 18px !important;
   flex-shrink: 0;
   color: inherit;
   transition: transform 0.18s ease;
@@ -3401,18 +3401,17 @@ html[dir="ltr"] .admin-drawer.open {
 .admin-drawer-nav .admin-tab-btn .tab-badge {
   background: var(--primary);
   color: var(--text-on-primary);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 800;
   min-width: 22px;
   height: 22px;
-  padding: 0 7px;
+  line-height: 22px;
+  text-align: center;
+  padding: 0 6px;
   border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
-  line-height: 1;
   margin-right: 0;
+  box-sizing: border-box;
 }
 .admin-drawer-nav .admin-tab-btn.active .tab-badge {
   background: rgba(255, 255, 255, 0.24);

@@ -1652,22 +1652,27 @@ window.renderOrdersList = function(orders = null) {
           <!-- Column 1: Customer & Delivery Info -->
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
             <div>
-              <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:6px; display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                <span>بيانات العميل والتوصيل:</span>
-                ${(() => {
-                  const s = getCustomerOrderSummary(o.customer?.phone, o.customer?.name);
-                  if (!s.totalOrders) return '';
-                  return `<span style="font-size:10px; font-weight:800; padding:1px 7px; border-radius:999px; background:${s.tierBg}; color:${s.tierColor};">${s.tierLabel} • ${s.totalOrders} طلب</span>`;
-                })()}
-              </div>
-              
-              <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="width:100%; display:flex; align-items:center; gap:10px; background:transparent; border:none; padding:4px 0 8px; margin:0; text-align:right; cursor:pointer; color:inherit;">
-                ${buildCustomerAvatarHtml(o.customer, 42)}
-                <div style="flex:1; min-width:0;">
-                  <div style="font-size:14px; font-weight:900; color:var(--text-main); word-break:break-word; line-height:1.25;">${esc(o.customer?.name || 'عميل')}</div>
-                  <div style="font-size:10.5px; font-weight:700; color:var(--primary); margin-top:2px;">عرض ملف العميل ←</div>
-                </div>
-              </button>
+              ${(() => {
+                const s = getCustomerOrderSummary(o.customer?.phone, o.customer?.name);
+                const resolvedCustomer = { ...(o.customer || {}), avatar: (o.customer && o.customer.avatar) || s.latestAvatar };
+                const badgeHtml = s.totalOrders
+                  ? `<span style="font-size:10px;font-weight:800;padding:1.5px 7px;border-radius:999px;background:${s.tierBg};color:${s.tierColor};white-space:nowrap;">${s.tierLabel} • ${s.totalOrders}</span>`
+                  : '';
+                return `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--border);">
+                    <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:transparent;border:none;padding:0;margin:0;text-align:right;cursor:pointer;color:inherit;">
+                      ${buildCustomerAvatarHtml(resolvedCustomer, 42)}
+                      <div style="flex:1;min-width:0;">
+                        <div style="font-size:14px;font-weight:900;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(o.customer?.name || 'عميل')}</div>
+                        ${badgeHtml ? `<div style="margin-top:3px;">${badgeHtml}</div>` : ''}
+                      </div>
+                    </button>
+                    <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex-shrink:0;padding:5px 10px;border-radius:8px;background:var(--primary-subtle);border:1px solid var(--border-highlight, rgba(249,115,22,0.28));color:var(--primary);font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">
+                      ملف العميل ←
+                    </button>
+                  </div>
+                `;
+              })()}
 
               <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
                 <span class="font-num" style="font-size:12.5px; font-weight:800; color:var(--text-main); background:var(--surface-raised); padding:3px 8px; border-radius:4px; border:1px solid var(--border);">
@@ -1953,13 +1958,27 @@ window.renderInvoicesArchive = function(orders = null) {
           <!-- Column 1: Customer & Delivery Info -->
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
             <div>
-              <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="width:100%; display:flex; align-items:center; gap:9px; background:transparent; border:none; padding:0 0 8px; margin:0; text-align:right; cursor:pointer; color:inherit;">
-                ${buildCustomerAvatarHtml(o.customer, 38)}
-                <div style="flex:1; min-width:0;">
-                  <div style="font-size:13.5px; font-weight:900; color:var(--text-main); word-break:break-word;">${custName}</div>
-                  <div style="font-size:10px; font-weight:700; color:var(--primary);">ملف العميل وإحصائياته ←</div>
-                </div>
-              </button>
+              ${(() => {
+                const s = getCustomerOrderSummary(o.customer?.phone, o.customer?.name);
+                const resolvedCustomer = { ...(o.customer || {}), avatar: (o.customer && o.customer.avatar) || s.latestAvatar };
+                const badgeHtml = s.totalOrders
+                  ? `<span style="font-size:10px;font-weight:800;padding:1.5px 7px;border-radius:999px;background:${s.tierBg};color:${s.tierColor};white-space:nowrap;">${s.tierLabel} • ${s.totalOrders}</span>`
+                  : '';
+                return `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--border);">
+                    <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex:1;min-width:0;display:flex;align-items:center;gap:9px;background:transparent;border:none;padding:0;margin:0;text-align:right;cursor:pointer;color:inherit;">
+                      ${buildCustomerAvatarHtml(resolvedCustomer, 40)}
+                      <div style="flex:1;min-width:0;">
+                        <div style="font-size:13.5px;font-weight:900;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${custName}</div>
+                        ${badgeHtml ? `<div style="margin-top:3px;">${badgeHtml}</div>` : ''}
+                      </div>
+                    </button>
+                    <button type="button" onclick="openCustomerProfileModal('${encodeURIComponent(String(o.customer?.phone || ''))}', '${encodeURIComponent(String(o.customer?.name || 'عميل'))}')" style="flex-shrink:0;padding:5px 10px;border-radius:8px;background:var(--primary-subtle);border:1px solid var(--border-highlight, rgba(249,115,22,0.28));color:var(--primary);font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">
+                      ملف العميل ←
+                    </button>
+                  </div>
+                `;
+              })()}
 
               <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
                 <span class="font-num" style="font-size:12px; font-weight:800; color:var(--text-main); background:var(--surface-raised); padding:2px 7px; border-radius:4px; border:1px solid var(--border);">
@@ -3220,7 +3239,7 @@ function openCustomerProfileModal(encodedPhone, encodedName) {
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--border,rgba(15,23,42,0.08));border-radius:10px;background:var(--surface-raised,#f8fafc);">
           <div style="min-width:0;flex:1;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span class="font-num" style="font-size:12px;font-weight:900;">${typeof esc === 'function' ? esc(o.orderId || o.id || '') : (o.orderId || o.id || '')}</span>
+              <span class="font-num" dir="ltr" style="unicode-bidi:isolate;font-size:12px;font-weight:900;">${typeof esc === 'function' ? esc(o.orderId || o.id || '') : (o.orderId || o.id || '')}</span>
               <span style="font-size:10px;font-weight:800;color:${stColor};">${stLabel}</span>
               <span style="font-size:10px;color:var(--text-muted,#64748b);">${dStr}</span>
             </div>
@@ -3281,7 +3300,7 @@ function openCustomerProfileModal(encodedPhone, encodedName) {
       </div>
     ` : ''}
 
-    <div style="font-size:12px;font-weight:800;margin-bottom:8px;">ملخص آخر الطلبات (بدون صور لتوفير البيانات):</div>
+    <div style="font-size:12px;font-weight:800;margin-bottom:8px;">آخر الطلبات:</div>
     <div style="display:flex;flex-direction:column;gap:6px;">
       ${recentHtml}
     </div>
