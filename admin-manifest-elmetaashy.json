@@ -1,8 +1,8 @@
 {
   "id": "/admin/?m=elmetaashy",
-  "name": "El Metaashy | لوحة الإدارة",
-  "short_name": "إدارة El Metaashy",
-  "description": "لوحة إدارة El Metaashy وتجهيز الطلبات",
+  "name": "𝙀𝙡 𝙈𝙚𝙩𝙖𝙖𝙨𝙝𝙮 | لوحة الإدارة",
+  "short_name": "إدارة 𝙀𝙡 𝙈𝙚𝙩𝙖𝙖𝙨𝙝𝙮",
+  "description": "لوحة إدارة 𝙀𝙡 𝙈𝙚𝙩𝙖𝙖𝙨𝙝𝙮 وتجهيز الطلبات",
   "start_url": "./admin/?m=elmetaashy",
   "scope": "./admin/",
   "display": "standalone",

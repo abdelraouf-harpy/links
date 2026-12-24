@@ -1,8 +1,8 @@
 {
   "id": "/order/?m=elmetaashy",
-  "name": "El Metaashy | قائمة الطعام",
-  "short_name": "El Metaashy",
-  "description": "قائمة طعام El Metaashy والطلب الإلكتروني المباشر",
+  "name": "𝙀𝙡 𝙈𝙚𝙩𝙖𝙖𝙨𝙝𝙮 | قائمة الطعام",
+  "short_name": "𝙀𝙡 𝙈𝙚𝙩𝙖𝙖𝙨𝙝𝙮",
+  "description": "قائمة طعام 𝙀𝙡 𝙈𝙚𝙩𝙖𝙖𝙨𝙝𝙮 والطلب الإلكتروني المباشر",
   "start_url": "./order/?m=elmetaashy",
   "scope": "./order/",
   "display": "standalone",
