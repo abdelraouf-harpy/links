@@ -1122,7 +1122,7 @@ html.admin-locked #login-modal-backdrop {
   inset: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
-  background: var(--bg) !important;
+  background: var(--global-bg-scrim) !important;
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
@@ -3152,7 +3152,18 @@ html.admin-unlocked #login-modal-backdrop {
   }
 }
 
-/* ── Archive Date Range Custom Picker (Desktop & Responsive) ── */
+/* ── Global Background Glassmorphism Compatibility (v209.0) ── */
+body[data-page="admin"] .admin-settings-card,
+body[data-page="admin"] .order-card-pro {
+  background: var(--surface-solid);
+  border-color: var(--glass-border);
+}
+body[data-page="admin"] .admin-stat-card,
+body[data-page="admin"] .admin-table-wrap,
+body[data-page="admin"] table {
+  background: var(--surface-solid);
+  border-color: var(--border);
+}
 .archive-date-panel {
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);

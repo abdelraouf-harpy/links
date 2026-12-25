@@ -13,51 +13,52 @@ var currentPreviewProductId = null;
 function getCategorySvgIcon(catName) {
   const c = (catName || '').toLowerCase().trim();
   if (c === 'all' || c.includes('كل القائمة') || c.includes('الكل') || c.includes('جميع')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>';
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="2" fill="currentColor" fill-opacity="0.14"/><rect width="7" height="7" x="14" y="3" rx="2"/><rect width="7" height="7" x="14" y="14" rx="2" fill="currentColor" fill-opacity="0.14"/><rect width="7" height="7" x="3" y="14" rx="2"/></svg>';
   }
   if (c === 'fav' || c.includes('مفضل')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
   }
   if (c.includes('بيتزا') || c.includes('pizza')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="currentColor"><path d="M12 1.5 2.5 19.8c2.8 1.8 6.3 2.7 9.5 2.7s6.7-.9 9.5-2.7L12 1.5zm0 4.3 5.4 10.8c-1.6-.5-3.5-.6-5.4.3-1.9-.9-3.8-.8-5.4-.3L12 5.8zm-2 9.2a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm4-4a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0zm3 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg>';
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 19a11 11 0 0 0 18 0L12 3Z" fill="currentColor" fill-opacity="0.14"/><path d="M5.4 15.2a9 9 0 0 0 13.2 0"/><circle cx="10.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.2" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="16" r="1.1" fill="currentColor" stroke="none"/></svg>';
   }
-  if (c.includes('برجر') || c.includes('burger')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="currentColor"><path d="M19.5 8.5C18.7 4.5 15.6 2 12 2s-6.7 2.5-7.5 6.5h15zM2 11h20v2H2zm1 4c.8 0 1.5-.7 1.5-1.5S5.2 12 6 12s1.5.7 1.5 1.5S8.2 15 9 15s1.5-.7 1.5-1.5S11.2 12 12 12s1.5.7 1.5 1.5S14.2 15 15 15s1.5-.7 1.5-1.5S17.2 12 18 12s1.5.7 1.5 1.5S20.2 15 21 15v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-1zm1 3h16a1 1 0 0 1 1 1c0 2-3 4-8 4s-8-2-8-4a1 1 0 0 1 1-1z"/></svg>';
+  if (c.includes('برجر') || c.includes('burger') || c.includes('سماش')) {
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5C4 6.5 7.5 4 12 4s8 2.5 8 6.5H4Z" fill="currentColor" fill-opacity="0.16"/><circle cx="9" cy="7.2" r="0.65" fill="currentColor" stroke="none"/><circle cx="12" cy="6.4" r="0.65" fill="currentColor" stroke="none"/><circle cx="15" cy="7.4" r="0.65" fill="currentColor" stroke="none"/><path d="M3 13.2c1.5-1.1 3 1.1 4.5 0s3 1.1 4.5 0 3 1.1 4.5 0 3 1.1 4.5 0"/><rect x="4" y="15.2" width="16" height="2.4" rx="1.2" fill="currentColor" fill-opacity="0.16"/><path d="M5 17.8h14v1a2.2 2.2 0 0 1-2.2 2.2H7.2A2.2 2.2 0 0 1 5 18.8v-1Z"/></svg>';
   }
   if (c.includes('كريب') || c.includes('crepe') || c.includes('crape')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 19a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3L12 2z"/><path d="m8 12 4-2 4 2"/><path d="m6 16 6-2 6 2"/><circle cx="12" cy="7" r="1" fill="currentColor"/></svg>';
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.5 18.5a2.5 2.5 0 0 0 2.2 3.5h12.6a2.5 2.5 0 0 0 2.2-3.5L12 3Z" fill="currentColor" fill-opacity="0.14"/><path d="m7.8 13.5 4.2-2.2 4.2 2.2"/><path d="m6.2 17.2 5.8-2.2 5.8 2.2"/></svg>';
   }
   if (c.includes('ساندوتش') || c.includes('سوري') || c.includes('راب') || c.includes('sandwich')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="currentColor"><path d="M3 8.5C3 5.5 6 3 12 3s9 2.5 9 5.5v1H3v-1zm-1 3.5h20v2H2zm1 4h18v1.5c0 3-4 4.5-9 4.5s-9-1.5-9-4.5V16z"/><circle cx="8" cy="6" r=".7" fill="#fff"/><circle cx="12" cy="5.5" r=".7" fill="#fff"/><circle cx="16" cy="6" r=".7" fill="#fff"/></svg>';
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v3H4Z" fill="currentColor" fill-opacity="0.14"/><path d="M3 13.5h18"/><rect x="4" y="15.5" width="16" height="4.5" rx="2"/></svg>';
   }
   if (c.includes('حواوشي') || c.includes('طاجن') || c.includes('طواجن') || c.includes('فطير')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5v11"/><path d="m8 8 8 8"/><path d="m16 8-8 8"/><circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.2"/></svg>';
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.12"/><path d="M12 6.5v11"/><path d="m8 8 8 8"/><path d="m16 8-8 8"/></svg>';
   }
   if (c.includes('مشوي') || c.includes('مشاوي') || c.includes('كباب') || c.includes('شاورما') || c.includes('grill') || c.includes('shawarma')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="22" x2="22" y2="2"/><rect x="5" y="13" width="6" height="6" rx="1.5" transform="rotate(-45 8 16)" fill="currentColor" opacity="0.25"/><rect x="10" y="8" width="6" height="6" rx="1.5" transform="rotate(-45 13 11)" fill="currentColor" opacity="0.25"/><rect x="15" y="3" width="6" height="6" rx="1.5" transform="rotate(-45 18 6)" fill="currentColor" opacity="0.25"/></svg>';
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="21" x2="21" y2="3"/><rect x="5" y="13.5" width="5.5" height="5.5" rx="1.4" transform="rotate(-45 7.7 16.2)" fill="currentColor" fill-opacity="0.16"/><rect x="9.5" y="9" width="5.5" height="5.5" rx="1.4" transform="rotate(-45 12.2 11.7)" fill="currentColor" fill-opacity="0.16"/><rect x="14" y="4.5" width="5.5" height="5.5" rx="1.4" transform="rotate(-45 16.7 7.2)" fill="currentColor" fill-opacity="0.16"/></svg>';
   }
-  if (c.includes('فراخ') || c.includes('دجاج') || c.includes('chicken') || c.includes('بروست')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="currentColor"><path d="M19.4 4.6c-2.8-2.8-8.2-1.2-11.2 1.8-2.6 2.6-3.4 6.8-1.7 9.8l-2.8 2.8a2 2 0 1 0 2.8 2.8l2.8-2.8c3 1.7 7.2.9 9.8-1.7 3.1-3.1 4.6-8.5 1.8-11.3l-1.5-1.4zm-2.4 3.4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg>';
+  if (c.includes('فراخ') || c.includes('دجاج') || c.includes('تشيكن') || c.includes('chicken') || c.includes('بروست')) {
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.2a5.3 5.3 0 0 1 5.3 5.3c0 2.9-2.4 5.5-5.7 5.8-.9.1-1.7.6-2.2 1.3l-1.3 1.7a1.8 1.8 0 0 1-2.5.3l-.5-.4a1.8 1.8 0 0 1-2.5-.3l-.4-.5a1.8 1.8 0 0 1 .3-2.5l1.7-1.3c.7-.5 1.2-1.3 1.3-2.2.3-3.3 2.9-5.7 5.8-5.7Z" fill="currentColor" fill-opacity="0.16"/><path d="M15 7.5a2 2 0 0 1 2 2"/></svg>';
   }
-  // Dedicated Sauces, Dips & Salads (Clean Ramekin Dip Bowl with Sauce Wave)
+  if (c.includes('إضاف') || c.includes('اضاف') || c.includes('extras') || c.includes('addons')) {
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.14"/><line x1="12" y1="8.2" x2="12" y2="15.8"/><line x1="8.2" y1="12" x2="15.8" y2="12"/></svg>';
+  }
   if (c.includes('صوص') || c.includes('سلط') || c.includes('salad') || c.includes('sauce') || c.includes('dip')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="8" ry="3.5"/><path d="M4 7c0 5.5 3.6 11 8 11s8-5.5 8-11"/><path d="M7 8c1.5 1.2 3.2 1.8 5 1.8s3.5-.6 5-1.8"/><circle cx="12" cy="13" r="1.5" fill="currentColor"/></svg>';
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="8.5" rx="8" ry="3.2" fill="currentColor" fill-opacity="0.14"/><path d="M4 8.5c0 5.5 3.6 10.5 8 10.5s8-5 8-10.5"/><path d="M8 9.2c1.2.8 2.6 1.2 4 1.2s2.8-.4 4-1.2"/></svg>';
   }
-  // Appetizers, French Fries, Snacks & Sides (Clean, mathematically aligned geometry inside container)
-  if (c.includes('بطاطس') || c.includes('فرايز') || c.includes('fries') || c.includes('سناكس') || c.includes('مقبلات') || c.includes('إضافات')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.5 10a1.5 1.5 0 0 0 1.5 1.4h8a1.5 1.5 0 0 0 1.5-1.4L19 11H5z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M8 11V5a1 1 0 0 1 2 0v6"/><path d="M11 11V3a1 1 0 0 1 2 0v8"/><path d="M14 11V6a1 1 0 0 1 2 0v5"/></svg>';
+  if (c.includes('بطاطس') || c.includes('فرايز') || c.includes('fries') || c.includes('سناكس') || c.includes('مقبلات')) {
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 11.2 7 20a1.6 1.6 0 0 0 1.6 1.4h6.8A1.6 1.6 0 0 0 17 20l1.5-8.8c-1.8 1-4 1.4-6.5 1.4s-4.7-.4-6.5-1.4Z" fill="currentColor" fill-opacity="0.16"/><path d="M7.5 11.5V6a1 1 0 0 1 2 0v5.8"/><path d="M11 12V3.8a1 1 0 0 1 2 0V12"/><path d="M14.5 11.8V6.5a1 1 0 0 1 2 0v5"/></svg>';
   }
-  if (c.includes('مشروب') || c.includes('عصير') || c.includes('drink') || c.includes('غازية') || c.includes('بيبسي') || c.includes('مياه')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="currentColor"><path d="M6 9l1.8 12.5a2 2 0 0 0 2 1.5h4.4a2 2 0 0 0 2-1.5L18 9H6zm-1-3h14a1 1 0 0 1 1 1v1H4V7a1 1 0 0 1 1-1zm8-4h2l-2 3h-2l2-3z"/></svg>';
+  if (c.includes('مشروب') || c.includes('عصير') || c.includes('عصاير') || c.includes('drink') || c.includes('غازية') || c.includes('بيبسي') || c.includes('مياه')) {
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9h10l-1.4 10.6a1.8 1.8 0 0 1-1.8 1.6h-3.6a1.8 1.8 0 0 1-1.8-1.6L7 9Z" fill="currentColor" fill-opacity="0.16"/><path d="M5.5 9h13"/><path d="M7.5 9a4.5 4.5 0 0 1 9 0"/><path d="M12.5 5.2 14 2.5h2.5"/></svg>';
   }
   if (c.includes('حلو') || c.includes('حلويات') || c.includes('ديزرت') || c.includes('dessert') || c.includes('وافل') || c.includes('waffle')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="currentColor"><path d="M12 2a2 2 0 0 0-2 2c0 .4.1.7.3 1L3 11v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9l-7.3-6c.2-.3.3-.6.3-1a2 2 0 0 0-2-2zm-7 11h14v2H5v-2zm0 4h14v3H5v-3z"/></svg>';
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h16v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6Z" fill="currentColor" fill-opacity="0.16"/><path d="M4 16.5h16"/><path d="M6 13c0-3 2.5-5 6-5s6 2 6 5"/><path d="M12 8V5.5"/><circle cx="12" cy="4.2" r="1.2" fill="currentColor" stroke="none"/></svg>';
   }
   if (c.includes('مكرونة') || c.includes('باستا') || c.includes('أرز') || c.includes('pasta') || c.includes('rice') || c.includes('نودلز')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="currentColor"><path d="M3 11c0 5 4 9 9 9s9-4 9-9H3zm4-7c-.5 0-1 .5-1 1s1 1.5 1 2.5c0 .6-.4 1-1 1s-1 .5-1 1 1 1.5 1 2.5H8c0-1.5-1-2-1-3 0-1 1-1.5 1-2.5 0-1-1-1-1-2zm5 0c-.5 0-1 .5-1 1s1 1.5 1 2.5c0 .6-.4 1-1 1s-1 .5-1 1 1 1.5 1 2.5h2c0-1.5-1-2-1-3 0-1 1-1.5 1-2.5 0-1-1-1-1-2zm5 0c-.5 0-1 .5-1 1s1 1.5 1 2.5c0 .6-.4 1-1 1s-1 .5-1 1 1 1.5 1 2.5h2c0-1.5-1-2-1-3 0-1 1-1.5 1-2.5 0-1-1-1-1-2z"/></svg>';
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0Z" fill="currentColor" fill-opacity="0.16"/><path d="M8 7.5c0-1 1-1.5 1-2.5"/><path d="M12 7.5c0-1 1-1.5 1-2.5"/><path d="M16 7.5c0-1 1-1.5 1-2.5"/></svg>';
   }
   if (c.includes('وجب') || c.includes('كومبو') || c.includes('meal')) {
-    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="10" y1="10" x2="10" y2="20"/></svg>';
+    return '<svg viewBox="0 0 24 24" class="cat-svg-icon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5" fill="currentColor" fill-opacity="0.14"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="10" y1="10" x2="10" y2="19.5"/></svg>';
   }
   // ── Store E-Commerce Categories (Apparel, Watches, Shoes, Fragrances, Tech, Bags) ──
   if (c.includes('أزياء') || c.includes('ملابس') || c.includes('fashion') || c.includes('cloth') || c.includes('هودي') || c.includes('قميص') || c.includes('تيشيرت')) {
@@ -257,10 +258,7 @@ window.handleCategoryFilter = function(cat) {
 
   // 1. Instant in-place UI active state update (0ms, 0 DOM recreation)
   updateCategoryPillsActiveState();
-  const headerFavBtn = document.getElementById('btn-header-fav-filter');
-  if (headerFavBtn) {
-    headerFavBtn.classList.toggle('active', activeDiscoveryFilter === 'fav');
-  }
+  syncHeaderFavButton();
 
   // 2. Smoothly center selected pill in horizontal strip
   if (elements.categoriesContainer) {
@@ -357,14 +355,6 @@ function renderProducts(forceRebuild = false) {
         const aOff = (window.NicheEngine && NicheEngine.isOfferActive(a, now)) ? 1 : 0;
         const bOff = (window.NicheEngine && NicheEngine.isOfferActive(b, now)) ? 1 : 0;
         return bOff - aOff;
-      });
-    } else if (favorites.length > 0) {
-      sortedProds.sort((a, b) => {
-        const aFav = favorites.includes(a.id);
-        const bFav = favorites.includes(b.id);
-        if (aFav && !bFav) return -1;
-        if (!aFav && bFav) return 1;
-        return 0;
       });
     }
 
@@ -492,6 +482,9 @@ function renderProducts(forceRebuild = false) {
     }
   });
 
+  const headerFavBtnSync = document.getElementById('btn-header-fav-filter');
+  if (headerFavBtnSync) syncHeaderFavButton();
+
   // Handle Search / Filter Empty State Overlay
   let emptyOverlay = elements.productsContainer.querySelector('.dynamic-empty-filter-state');
   if (visibleCount === 0 && allProds.length > 0) {
@@ -499,13 +492,21 @@ function renderProducts(forceRebuild = false) {
       emptyOverlay = document.createElement('div');
       emptyOverlay.className = 'empty-state dynamic-empty-filter-state';
       emptyOverlay.style.gridColumn = '1 / -1';
-      emptyOverlay.innerHTML = `
+      elements.productsContainer.appendChild(emptyOverlay);
+    }
+    const isFavEmpty = (activeDiscoveryFilter === 'fav');
+    emptyOverlay.innerHTML = isFavEmpty
+      ? `
+        <svg class="empty-icon" viewBox="0 0 24 24" style="color:var(--primary);"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <div class="empty-title">لا توجد أصناف في المفضلة بعد</div>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">اضغط على علامة القلب على أي صنف لإضافته إلى مفضلتك والوصول إليه بسرعة.</p>
+        <button type="button" class="btn-quick-add" onclick="handleCategoryFilter('all')" style="margin:0 auto;">تصفح كل الأصناف</button>
+      `
+      : `
         <svg class="empty-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <div class="empty-title">${typeof t === 'function' ? t('search_no_results', 'لا توجد أصناف مطابقة') : 'لا توجد أصناف مطابقة'}</div>
         <p style="font-size:12px; color:var(--text-muted);">${typeof t === 'function' ? t('search_try_other', 'جرب البحث بكلمة أخرى أو تصفح باقي الأقسام') : 'جرب البحث بكلمة أخرى أو تصفح باقي الأقسام'}</p>
       `;
-      elements.productsContainer.appendChild(emptyOverlay);
-    }
     emptyOverlay.style.display = 'block';
   } else if (emptyOverlay) {
     emptyOverlay.style.display = 'none';
@@ -713,10 +714,59 @@ function renderCardActionButton(product, qty) {
   }
 }
 
+function syncHeaderFavButton() {
+  const headerFavBtn = document.getElementById('btn-header-fav-filter');
+  if (!headerFavBtn) return;
+  const favCount = (Store.getFavorites && typeof Store.getFavorites === 'function') ? Store.getFavorites().length : 0;
+  const isFavActive = (activeDiscoveryFilter === 'fav');
+  headerFavBtn.classList.toggle('active', isFavActive);
+  headerFavBtn.setAttribute('aria-pressed', isFavActive ? 'true' : 'false');
+  const badgeEl = document.getElementById('header-fav-count-badge');
+  if (badgeEl) {
+    if (favCount > 0) {
+      badgeEl.textContent = String(favCount);
+      badgeEl.style.display = 'inline-flex';
+    } else {
+      badgeEl.style.display = 'none';
+    }
+  }
+  const heartSvg = headerFavBtn.querySelector('svg');
+  if (heartSvg) {
+    heartSvg.style.fill = isFavActive ? 'currentColor' : 'none';
+  }
+}
+
+window.handleHeaderFavToggle = function() {
+  if (activeDiscoveryFilter === 'fav') {
+    window.handleCategoryFilter('all');
+  } else {
+    window.handleCategoryFilter('fav');
+    const sec = document.getElementById('products-container') || document.getElementById('menu-section-title');
+    if (sec && typeof sec.scrollIntoView === 'function') {
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  syncHeaderFavButton();
+};
+
 window.handleToggleFav = function(productId) {
   Store.toggleFavorite(productId);
-  SoundFX.playPop();
+  if (typeof SoundFX !== 'undefined' && SoundFX && typeof SoundFX.playPop === 'function') {
+    SoundFX.playPop();
+  }
+  const nowFav = Store.isFavorite(productId);
+  // Instant tactile heart update + pop animation before full sync
+  document.querySelectorAll(`.food-item-card[data-product-id="${productId}"] .btn-fav-toggle, .food-item-card[data-product-id="${productId}"] .btn-fav-inline`).forEach(btn => {
+    btn.classList.toggle('active', nowFav);
+    btn.setAttribute('aria-pressed', nowFav ? 'true' : 'false');
+    const svg = btn.querySelector('svg');
+    if (svg) svg.style.fill = nowFav ? 'currentColor' : 'none';
+    btn.classList.remove('fav-pop');
+    void btn.offsetWidth;
+    btn.classList.add('fav-pop');
+  });
   renderCategories();
+  syncHeaderFavButton();
   renderProducts(true);
 };
 

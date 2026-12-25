@@ -88,6 +88,14 @@
         "deletedOrderIds": {
           ".read": "auth != null && (auth.uid === root.child('restaurants').child($slug).child('meta').child('ownerUid').val() || auth.uid === root.child('licenses').child($slug).child('ownerUid').val() || auth.token.email === $slug + '@harpymenu.com')",
           ".write": "auth != null && ($slug === 'demo' || (root.child('licenses').child($slug).exists() && root.child('licenses').child($slug).child('active').val() === true && root.child('licenses').child($slug).child('suspended').val() !== true && root.child('licenses').child($slug).child('status').val() !== 'suspended' && root.child('licenses').child($slug).child('status').val() !== 'blocked' && root.child('licenses').child($slug).child('status').val() !== 'inactive' && root.child('licenses').child($slug).child('status').val() !== 'deleted' && root.child('licenses').child($slug).child('status').val() !== 'expired' && (!root.child('licenses').child($slug).child('expiresAt').exists() || root.child('licenses').child($slug).child('expiresAt').val() === 0 || (root.child('licenses').child($slug).child('expiresAt').isNumber() && (root.child('licenses').child($slug).child('expiresAt').val() < 10000000000 ? root.child('licenses').child($slug).child('expiresAt').val() * 1000 > now : root.child('licenses').child($slug).child('expiresAt').val() > now))))) && (auth.uid === root.child('restaurants').child($slug).child('meta').child('ownerUid').val() || auth.uid === root.child('licenses').child($slug).child('ownerUid').val() || auth.token.email === $slug + '@harpymenu.com')"
+        },
+        "reviews": {
+          ".read": true,
+          ".write": "auth != null && (auth.uid === root.child('restaurants').child($slug).child('meta').child('ownerUid').val() || auth.uid === root.child('licenses').child($slug).child('ownerUid').val() || auth.token.email === $slug + '@harpymenu.com')",
+          "$reviewId": {
+            ".write": "($slug === 'demo' || (root.child('licenses').child($slug).exists() && root.child('licenses').child($slug).child('active').val() === true && root.child('licenses').child($slug).child('suspended').val() !== true)) && ((!data.exists() && newData.exists()) || (auth != null && (auth.uid === root.child('restaurants').child($slug).child('meta').child('ownerUid').val() || auth.uid === root.child('licenses').child($slug).child('ownerUid').val() || auth.token.email === $slug + '@harpymenu.com')))",
+            ".validate": "newData.val() == null || (newData.hasChildren(['rating', 'createdAt']) && newData.child('rating').isNumber() && newData.child('rating').val() >= 1 && newData.child('rating').val() <= 5 && (!newData.child('comment').exists() || (newData.child('comment').isString() && newData.child('comment').val().length <= 400)))"
+          }
         }
       }
     },

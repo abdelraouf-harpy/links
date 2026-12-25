@@ -246,6 +246,19 @@ function loadSettingsIntoForm() {
   if (igInput) igInput.value = s.instagramUrl || '';
   const ttInput = document.getElementById('set-tiktok-url');
   if (ttInput) ttInput.value = s.tiktokUrl || '';
+  const ytInput = document.getElementById('set-youtube-url');
+  if (ytInput) ytInput.value = s.youtubeUrl || '';
+  window.__adminHomeGalleryList = Array.isArray(s.homeGallery)
+    ? s.homeGallery.map(u => String(u || '').trim()).filter(u => u && (u.startsWith('http://') || u.startsWith('https://') || u.startsWith('data:image/') || u.startsWith('assets/'))).slice(0, 12)
+    : [];
+  renderHomeGalleryPreviewGrid();
+  if (typeof window.loadAdminReviewsList === 'function') window.loadAdminReviewsList(false);
+  const hl = (s.homeHighlights && typeof s.homeHighlights === 'object') ? s.homeHighlights : {};
+  const hl1T = document.getElementById('set-hl1-title'); if (hl1T) hl1T.value = hl.card1Title || '';
+  const hl1S = document.getElementById('set-hl1-sub'); if (hl1S) hl1S.value = hl.card1Sub || '';
+  const hl2S = document.getElementById('set-hl2-sub'); if (hl2S) hl2S.value = hl.card2Sub || '';
+  const hl3T = document.getElementById('set-hl3-title'); if (hl3T) hl3T.value = hl.card3Title || '';
+  const hl3S = document.getElementById('set-hl3-sub'); if (hl3S) hl3S.value = hl.card3Sub || '';
 
   const ds = s.deliverySettings || { defaultFee: (s.deliveryFee !== undefined ? s.deliveryFee : 15), customZones: [] };
   if (adminElements.setDefaultDeliveryFee) {
@@ -438,6 +451,17 @@ async function saveSettingsFromForm() {
       facebookUrl: (document.getElementById('set-facebook-url')?.value || '').trim(),
       instagramUrl: (document.getElementById('set-instagram-url')?.value || '').trim(),
       tiktokUrl: (document.getElementById('set-tiktok-url')?.value || '').trim(),
+      youtubeUrl: (document.getElementById('set-youtube-url')?.value || '').trim(),
+      homeGallery: Array.isArray(window.__adminHomeGalleryList)
+        ? window.__adminHomeGalleryList.slice(0, 12)
+        : [],
+      homeHighlights: {
+        card1Title: (document.getElementById('set-hl1-title')?.value || '').trim(),
+        card1Sub: (document.getElementById('set-hl1-sub')?.value || '').trim(),
+        card2Sub: (document.getElementById('set-hl2-sub')?.value || '').trim(),
+        card3Title: (document.getElementById('set-hl3-title')?.value || '').trim(),
+        card3Sub: (document.getElementById('set-hl3-sub')?.value || '').trim()
+      },
 
       printerPaperSize: (adminElements.setPrinterPaperSize?.value || '80mm'),
 
@@ -1492,3 +1516,304 @@ window.copyHarpyQRUrl = function() {
 };
 
 window.renderHarpyQRComposite = renderHarpyQRComposite;
+
+// ── Home Gallery Device Uploader, Auto-Compression & Live Preview ─────
+function compressGalleryImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('صيغة الصورة غير مدعومة'));
+      img.onload = () => {
+        const maxDim = 900;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return reject(new Error('المتصفح لا يدعم ضغط الصور'));
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, w, h);
+        const webp = canvas.toDataURL('image/webp', 0.80);
+        if (webp && webp.startsWith('data:image/webp')) return resolve(webp);
+        resolve(canvas.toDataURL('image/jpeg', 0.80));
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+window.handleHomeGalleryFilesSelected = async function(event) {
+  const files = Array.from((event && event.target && event.target.files) || []);
+  if (!files.length) return;
+  if (!Array.isArray(window.__adminHomeGalleryList)) window.__adminHomeGalleryList = [];
+
+  const remaining = Math.max(0, 12 - window.__adminHomeGalleryList.length);
+  if (remaining <= 0) {
+    if (typeof showToastNotification === 'function') showToastNotification('الحد الأقصى 12 صورة للمعرض', 'warning');
+    event.target.value = '';
+    return;
+  }
+
+  const batch = files.filter(f => f.type && f.type.startsWith('image/')).slice(0, remaining);
+  const statusEl = document.getElementById('home-gallery-upload-status');
+  if (statusEl) {
+    statusEl.style.display = 'block';
+    statusEl.textContent = `جاري ضغط ورفع ${batch.length} صورة...`;
+  }
+
+  let added = 0;
+  for (let i = 0; i < batch.length; i++) {
+    try {
+      const compressed = await compressGalleryImageFile(batch[i]);
+      let finalUrl = compressed;
+      if (typeof Store !== 'undefined' && typeof Store.uploadImage === 'function') {
+        try {
+          const cdn = await Store.uploadImage(compressed);
+          if (cdn && typeof cdn === 'string' && cdn.startsWith('http')) finalUrl = cdn;
+        } catch (uploadErr) {
+          // Keep compressed data URL if cloud upload is offline
+        }
+      }
+      window.__adminHomeGalleryList.push(finalUrl);
+      added++;
+      if (statusEl) statusEl.textContent = `تم تجهيز ${added} من ${batch.length}...`;
+      renderHomeGalleryPreviewGrid();
+  if (typeof window.loadAdminReviewsList === 'function') window.loadAdminReviewsList(false);
+    } catch (e) {
+      if (typeof showToastNotification === 'function') showToastNotification('تعذر ضغط إحدى الصور', 'error');
+    }
+  }
+
+  if (statusEl) {
+    statusEl.style.display = 'none';
+    statusEl.textContent = '';
+  }
+  event.target.value = '';
+  if (added > 0 && typeof showToastNotification === 'function') {
+    showToastNotification(`تم إضافة ${added} صورة مضغوطة — اضغط حفظ الإعدادات لتثبيتها ✨`, 'success');
+  }
+};
+
+function renderHomeGalleryPreviewGrid() {
+  const grid = document.getElementById('home-gallery-preview-grid');
+  const badge = document.getElementById('home-gallery-count-badge');
+  const urls = Array.isArray(window.__adminHomeGalleryList) ? window.__adminHomeGalleryList : [];
+  if (badge) badge.textContent = `${urls.length} / 12`;
+  if (!grid) return;
+
+  if (urls.length === 0) {
+    grid.style.display = 'none';
+    grid.innerHTML = '';
+    return;
+  }
+
+  grid.style.display = 'grid';
+  grid.innerHTML = urls.map((url, idx) => `
+    <div style="position:relative; aspect-ratio:1/1; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:var(--surface-raised);">
+      <img src="${String(url).replace(/"/g, '&quot;')}" alt="صورة ${idx + 1}" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy">
+      <button type="button" onclick="window.removeHomeGalleryUrl(${idx})" title="إزالة الصورة" aria-label="إزالة الصورة" style="position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; border:none; background:rgba(0,0,0,0.72); color:#fff; font-size:13px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0;">×</button>
+    </div>
+  `).join('');
+}
+window.renderHomeGalleryPreviewGrid = renderHomeGalleryPreviewGrid;
+
+window.removeHomeGalleryUrl = function(idx) {
+  if (!Array.isArray(window.__adminHomeGalleryList)) return;
+  if (idx >= 0 && idx < window.__adminHomeGalleryList.length) {
+    window.__adminHomeGalleryList.splice(idx, 1);
+    renderHomeGalleryPreviewGrid();
+  }
+};
+
+// ── Admin Reviews Moderation Dedicated Modal (v207.4) ─────────────────────────
+let __adminReviewsLastLoad = 0;
+
+window.openAdminReviewsModal = function() {
+  let modal = document.getElementById('admin-reviews-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'admin-reviews-modal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.68);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px;direction:rtl;box-sizing:border-box;';
+    modal.innerHTML = `
+      <div style="width:100%;max-width:520px;max-height:86vh;background:var(--surface,#171614);color:var(--text-main,#fff);border:1px solid var(--border-strong,rgba(255,255,255,0.14));border-radius:20px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.5);display:flex;flex-direction:column;gap:12px;box-sizing:border-box;">
+        <div style="display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--border);padding-bottom:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="color:#F59E0B;font-size:18px;">★</span>
+              <h3 style="margin:0;font-size:15.5px;font-weight:900;">آراء وتقييمات العملاء</h3>
+            </div>
+            <button type="button" id="admin-reviews-modal-close" aria-label="إغلاق" style="width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--surface-raised);color:var(--text-main);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">×</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span id="admin-reviews-summary-badge" class="font-num" style="font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.14);color:#F59E0B;">★ 0.0 • 0</span>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="window.loadAdminReviewsList && window.loadAdminReviewsList(true)" style="font-size:11px;padding:4px 10px;border:1px solid var(--border);border-radius:8px;">تحديث</button>
+          </div>
+        </div>
+        <div id="admin-reviews-list" style="overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:4px;min-height:120px;"></div>
+      </div>
+    `;
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+    modal.querySelector('#admin-reviews-modal-close').onclick = () => { modal.style.display = 'none'; };
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && modal.style.display === 'flex') modal.style.display = 'none';
+    });
+    document.body.appendChild(modal);
+  }
+  modal.style.display = 'flex';
+  window.loadAdminReviewsList(true);
+};
+
+window.loadAdminReviewsList = async function(force = false) {
+  const listEl = document.getElementById('admin-reviews-list');
+  const badgeEl = document.getElementById('admin-reviews-summary-badge');
+  if (!listEl) return;
+  if (!force && (Date.now() - __adminReviewsLastLoad < 8000)) return;
+  __adminReviewsLastLoad = Date.now();
+
+  const slug = (typeof Store !== 'undefined' && Store.getRestaurantSlug) ? Store.getRestaurantSlug() : 'demo';
+  const baseUrl = 'https://harpy-order-default-rtdb.firebaseio.com';
+  let reviews = [];
+
+  try {
+    const res = await fetch(`${baseUrl}/restaurants/${encodeURIComponent(slug)}/reviews.json`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && typeof data === 'object') {
+        reviews = Object.entries(data)
+          .filter(([, v]) => v && typeof v === 'object' && v.rating >= 1)
+          .map(([id, v]) => ({ id, ...v }))
+          .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+      }
+    }
+  } catch (e) {}
+
+  if (!reviews.length) {
+    try {
+      const raw = localStorage.getItem(`harpy_${slug}_reviews_cache`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) reviews = parsed;
+    } catch (e) {}
+  }
+
+  window.__adminReviewsCache = reviews;
+  const visible = reviews.filter(r => r.hidden !== true);
+  const avg = visible.length ? (visible.reduce((s, r) => s + (Number(r.rating) || 0), 0) / visible.length) : 0;
+  if (badgeEl) badgeEl.textContent = `★ ${avg.toFixed(1)} • ${visible.length} ظاهر / ${reviews.length} إجمالي`;
+
+  if (!reviews.length) {
+    listEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:12.5px; border:1px dashed var(--border); border-radius:12px;">لا توجد تقييمات مسجلة بعد.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = reviews.map(r => {
+    const safeId = String(r.id || '').replace(/[^a-zA-Z0-9#\-_]/g, '');
+    const stars = '★'.repeat(Math.round(r.rating || 0)) + '☆'.repeat(5 - Math.round(r.rating || 0));
+    const isHidden = r.hidden === true;
+    const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) : '';
+    const rawName = String(r.customerName || 'عميل').trim() || 'عميل';
+    const safeName = (typeof esc === 'function') ? esc(rawName) : rawName;
+    const initial = (typeof esc === 'function') ? esc(rawName.charAt(0).toUpperCase()) : rawName.charAt(0).toUpperCase();
+    const avatarUrl = (typeof r.customerAvatar === 'string' && /^data:image\/(webp|jpeg|png);base64,/.test(r.customerAvatar)) ? r.customerAvatar : '';
+    const avatarHtml = avatarUrl
+      ? `<img src="${avatarUrl}" alt="${safeName}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1.5px solid var(--primary);flex-shrink:0;">`
+      : `<div style="width:30px;height:30px;border-radius:50%;background:var(--primary-subtle);color:var(--primary);border:1.5px solid rgba(249,115,22,0.32);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex-shrink:0;">${initial}</div>`;
+    const safeComment = (typeof esc === 'function') ? esc(r.comment || '') : (r.comment || '');
+    const safeOrderIdRaw = String(r.orderId || r.id || '').replace(/^#+/, '');
+    const safeOrderId = (typeof esc === 'function') ? esc(safeOrderIdRaw) : safeOrderIdRaw;
+    const safeItems = (typeof esc === 'function') ? esc(r.orderItemsSummary || '') : (r.orderItemsSummary || '');
+    const rawPhone = String(r.customerPhone || '').replace(/[^0-9]/g, '');
+    const encPhone = encodeURIComponent(String(r.customerPhone || ''));
+    const encName = encodeURIComponent(rawName);
+    const tags = Array.isArray(r.tags) ? r.tags : [];
+    const currency = (typeof Store !== 'undefined' && Store.getSettings && Store.getSettings()?.currency) || 'ج.م';
+    const totalVal = parseFloat(r.orderTotal) || 0;
+    const profileClick = `if (typeof window.openCustomerProfileModal === 'function') { window.openCustomerProfileModal('${encPhone}', '${encName}'); }`;
+    return `
+      <div style="padding:12px; border-radius:14px; border:1px solid ${Number(r.rating) <= 2 ? 'rgba(239,68,68,0.35)' : 'var(--border)'}; background:var(--surface-raised); opacity:${isHidden ? '0.6' : '1'}; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <button type="button" onclick="${profileClick}" title="عرض ملف العميل وبياناته الكاملة" style="display:flex; align-items:center; gap:9px; background:transparent; border:none; padding:0; margin:0; cursor:pointer; color:inherit; text-align:right; min-width:0; flex:1;">
+            ${avatarHtml}
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <strong style="font-size:13.5px; color:var(--text-main); text-decoration:underline; text-decoration-color:rgba(249,115,22,0.4); text-underline-offset:3px;">${safeName}</strong>
+                ${isHidden ? `<span style="font-size:10px; font-weight:800; padding:1px 6px; border-radius:6px; background:var(--danger-subtle); color:var(--danger);">مخفي</span>` : ''}
+              </div>
+              <div style="color:#F59E0B; font-size:12.5px; letter-spacing:1px; line-height:1.15; margin-top:2px;">${stars}</div>
+            </div>
+          </button>
+          <span style="font-size:11px; color:var(--text-muted); flex-shrink:0;">${dateStr}</span>
+        </div>
+        ${(safeOrderId || safeItems || totalVal > 0) ? `
+          <div style="font-size:11px; color:var(--text-muted); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--surface); padding:6px 10px; border-radius:8px; border:1px solid var(--border);">
+            ${safeOrderId ? `<span class="font-num" dir="ltr" style="font-weight:800; color:var(--text-main);">#${safeOrderId}</span>` : ''}
+            ${totalVal > 0 ? `<span class="font-num" style="color:var(--primary); font-weight:800;">${totalVal.toFixed(0)} ${currency}</span>` : ''}
+            ${safeItems ? `<span style="width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${safeItems}</span>` : ''}
+          </div>
+        ` : ''}
+        ${tags.length ? `<div style="display:flex; flex-wrap:wrap; gap:5px;">${tags.map(t => `<span style="font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--primary-subtle); color:var(--primary);">${(typeof esc === 'function') ? esc(t) : t}</span>`).join('')}</div>` : ''}
+        ${safeComment ? `<p style="margin:0; font-size:12.5px; color:var(--text-body); line-height:1.45;">${safeComment}</p>` : ''}
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-top:6px; border-top:1px dashed var(--border);">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="window.toggleAdminReviewHidden('${safeId}', ${!isHidden})" style="font-size:11.5px; font-weight:800; padding:6px 10px; border:1px solid var(--border); border-radius:9px; justify-content:center;">${isHidden ? 'إظهار' : 'إخفاء'}</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="window.deleteAdminReview('${safeId}')" style="font-size:11.5px; font-weight:800; padding:6px 10px; border:1px solid var(--danger-subtle); color:var(--danger); border-radius:9px; justify-content:center;">حذف</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+};
+
+async function getAdminAuthQuery() {
+  try {
+    if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) {
+      const token = await firebase.auth().currentUser.getIdToken();
+      if (token) return `?auth=${encodeURIComponent(token)}`;
+    }
+  } catch (e) {}
+  return '';
+}
+
+window.toggleAdminReviewHidden = async function(reviewId, hide) {
+  const slug = (typeof Store !== 'undefined' && Store.getRestaurantSlug) ? Store.getRestaurantSlug() : 'demo';
+  const authQ = await getAdminAuthQuery();
+  try {
+    await fetch(`https://harpy-order-default-rtdb.firebaseio.com/restaurants/${encodeURIComponent(slug)}/reviews/${encodeURIComponent(reviewId)}/hidden.json${authQ}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(!!hide)
+    });
+  } catch (e) {}
+  try {
+    const raw = localStorage.getItem(`harpy_${slug}_reviews_cache`);
+    const list = raw ? JSON.parse(raw) : [];
+    const target = list.find(r => String(r.id) === String(reviewId));
+    if (target) target.hidden = !!hide;
+    localStorage.setItem(`harpy_${slug}_reviews_cache`, JSON.stringify(list));
+  } catch (e) {}
+  if (typeof showToastNotification === 'function') showToastNotification(hide ? 'تم إخفاء التقييم' : 'تم إظهار التقييم', 'success');
+  window.loadAdminReviewsList(true);
+};
+
+window.deleteAdminReview = async function(reviewId) {
+  const slug = (typeof Store !== 'undefined' && Store.getRestaurantSlug) ? Store.getRestaurantSlug() : 'demo';
+  const authQ = await getAdminAuthQuery();
+  try {
+    await fetch(`https://harpy-order-default-rtdb.firebaseio.com/restaurants/${encodeURIComponent(slug)}/reviews/${encodeURIComponent(reviewId)}.json${authQ}`, {
+      method: 'DELETE'
+    });
+  } catch (e) {}
+  try {
+    const raw = localStorage.getItem(`harpy_${slug}_reviews_cache`);
+    const list = raw ? JSON.parse(raw) : [];
+    localStorage.setItem(`harpy_${slug}_reviews_cache`, JSON.stringify(list.filter(r => String(r.id) !== String(reviewId))));
+  } catch (e) {}
+  if (typeof showToastNotification === 'function') showToastNotification('تم حذف التقييم نهائياً', 'info');
+  window.loadAdminReviewsList(true);
+};

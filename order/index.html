@@ -116,8 +116,8 @@
   <link rel="preconnect" href="https://i.ibb.co" crossorigin>
   <link rel="dns-prefetch" href="https://i.ibb.co">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="css/order-tokens.css?v=203.1">
-  <link rel="stylesheet" href="css/order-client.css?v=204.7">
+  <link rel="stylesheet" href="css/order-tokens.css?v=209.5">
+  <link rel="stylesheet" href="css/order-client.css?v=209.7">
   <style id="harpy-critical-layout">
     /* ═══════════════════════════════════════════════════════════
        CRITICAL DEFENSIVE INLINE SHIELD (Prevents SW Cache Mismatches)
@@ -389,33 +389,38 @@
         align-items: stretch;
         gap: 6px;
         width: calc(100% - 16px);
-        margin: 6px 8px 4px 8px;
-        padding: 9px 11px;
-        border-radius: 16px;
+        margin: 8px 8px 4px 8px;
+        padding: 10px 12px;
+        border-radius: 18px;
         border: 1px solid rgba(234, 88, 12, 0.22);
-        box-shadow: 0 4px 14px rgba(234, 88, 12, 0.07);
+        box-shadow: 0 4px 14px rgba(234, 88, 12, 0.08);
         background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 60%, #FFEDD5 100%) !important;
       }
       [data-theme="dark"] .menu-compact-header {
-        border-color: rgba(249, 115, 22, 0.28);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(249, 115, 22, 0.28);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
         background: linear-gradient(135deg, #271A12 0%, #1C1917 62%, #2B1A10 100%) !important;
       }
       .menu-header-brand-group {
         width: 100%;
-        padding-left: 84px;
+        padding-left: 0;
         gap: 9px;
       }
       .menu-header-store-name {
         font-size: 1.02rem;
-        line-height: 1.3;
+        line-height: 1.42;
+        padding-left: 88px;
       }
       .menu-header-store-tagline {
-        font-size: 11px;
-        line-height: 1.35;
-        padding-block: 0;
+        font-size: 11.5px;
+        line-height: 1.55;
+        padding-block: 2px;
         color: #7C2D12;
-        -webkit-line-clamp: 1;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        -webkit-line-clamp: unset;
+        display: block;
       }
       [data-theme="dark"] .menu-header-store-tagline {
         color: #FDBA74;
@@ -582,7 +587,8 @@
     }
     .products-flow.view-mode-dual .food-item-media {
       width: 100% !important;
-      height: 130px !important;
+      height: auto !important;
+      aspect-ratio: 1 / 1 !important;
       order: 0 !important;
     }
     .products-flow.view-mode-dual .food-item-body {
@@ -680,13 +686,17 @@
     @media (max-width: 991px) {
       .cart-drawer {
         bottom: 0 !important;
-        height: 100% !important;
         height: 100dvh !important;
+        max-height: 100dvh !important;
+        padding-bottom: calc(var(--bottom-nav-h, 64px) + env(safe-area-inset-bottom, 0px)) !important;
+        box-sizing: border-box !important;
+        z-index: 1255 !important;
+      }
+      #cart-drawer-backdrop {
+        z-index: 1245 !important;
+        background: transparent !important;
       }
     }
-    body.cart-open .bottom-nav-bar,
-    body.cart-drawer-open .bottom-nav-bar,
-    body:has(#cart-drawer.open) .bottom-nav-bar,
     html.onboard-active .bottom-nav-bar,
     body.onboard-open .bottom-nav-bar,
     body.preview-open .bottom-nav-bar,
@@ -1103,7 +1113,7 @@
     })();
   </script>
 </head>
-<body>
+<body data-page="client">
 
   <!-- Ultra-Fast Native Splash Shimmer Shield (Eliminates reload flash & element shifting) -->
   <div id="app-splash-shield" class="app-splash-shield">
@@ -1201,6 +1211,15 @@
           <span class="status-pulse-dot"></span>
           <span id="hero-status-text">مفتوح الآن</span>
         </span>
+
+        <!-- Favorites Shortcut Button (Positioned directly below Open/Closed status in header) -->
+        <button type="button" id="btn-header-fav-filter" class="menu-meta-pill pill-fav-shortcut" onclick="window.handleHeaderFavToggle && window.handleHeaderFavToggle()" title="الأصناف المفضلة" aria-label="عرض الأصناف المفضلة" aria-pressed="false">
+          <svg class="pill-fav-heart" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+          </svg>
+          <span>المفضلة</span>
+          <span id="header-fav-count-badge" class="pill-fav-count font-num" style="display:none;">0</span>
+        </button>
 
         <!-- Dynamic Branch / Dine-In Table Indicator Pill -->
         <button type="button" id="header-branch-pill" class="menu-meta-pill pill-dark" onclick="window.openBranchPickerFromHeader && window.openBranchPickerFromHeader()" style="display:none !important; cursor:pointer; font-weight:800; font-size:11px; align-items:center; gap:5px; border:1px solid var(--border); background:var(--surface); color:var(--text-main);" title="الفرع النشط">
@@ -1327,148 +1346,199 @@
        ═══════════════════════════════════════════════════════════ -->
   <section id="view-portfolio" class="app-view-container portfolio-screen-container" style="display:none;" aria-label="الصفحة الرئيسية للمطعم">
     
-    <!-- 1. Top Hero Section with Cover Banner + Back Button + Floating Logo & Name -->
+    <!-- 1. Clean Top Hero Cover Banner (No Text Collision) -->
     <header class="portfolio-hero-banner">
       <img id="portfolio-cover-img" src="assets/portfolio/order_restaurant_showcase.jpg" alt="غلاف المطعم" class="portfolio-cover-photo" onerror="this.onerror=null;">
       <div class="portfolio-cover-scrim"></div>
-      
-      <!-- Hero Restaurant Identity Row (Logo + Name + Live Status Pill) -->
-      <div class="portfolio-hero-brand-wrap">
-        <div class="portfolio-hero-logo-box">
-          <img id="portfolio-store-logo" src="assets/portfolio/logo.png" alt="شعار المطعم" class="portfolio-hero-logo-img" onerror="this.onerror=null;">
-        </div>
-        <div class="portfolio-hero-name-col">
-          <div class="portfolio-hero-name-row">
-            <h1 id="portfolio-store-name" class="portfolio-hero-store-name"></h1>
-            <span class="portfolio-hero-flame-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
-          </div>
-          <div id="portfolio-status-chip" class="portfolio-live-chip open">
-            <span class="status-pulse-dot"></span>
-            <span id="portfolio-status-text" data-i18n="status_open_now">مفتوح الآن</span>
-          </div>
-        </div>
+      <div class="portfolio-hero-top-actions">
+        <button type="button" id="portfolio-share-btn" class="portfolio-hero-icon-btn" onclick="window.sharePortfolioPage && window.sharePortfolioPage()" title="مشاركة الصفحة" aria-label="مشاركة">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
       </div>
     </header>
 
     <!-- 2. Scrollable Body Content Sheet -->
     <div class="portfolio-sheet-content">
-      
-      <!-- Card 1: Tagline -->
-      <div class="portfolio-card portfolio-tagline-card">
-        <div class="portfolio-tagline-top-row">
+
+      <!-- 2a. Gallery Thumbnail Strip (Custom from Settings OR Auto top 6 Menu Items) -->
+      <div id="portfolio-gallery-strip" class="portfolio-gallery-strip" style="display:none;" aria-label="صور من المنيو"></div>
+      <div id="portfolio-gallery-dots" class="portfolio-gallery-dots" style="display:none;" aria-hidden="true"></div>
+
+      <!-- 2b. Centered Brand Name & Framed Tagline (Cleanly Below Hero) -->
+      <div class="portfolio-identity-block">
+        <h1 id="portfolio-store-name" class="portfolio-hero-store-name"></h1>
+        <div class="portfolio-tagline-line-wrap">
+          <span class="portfolio-tagline-accent-line"></span>
           <h2 id="portfolio-store-tagline" class="portfolio-card-tagline"></h2>
+          <span class="portfolio-tagline-accent-line"></span>
         </div>
       </div>
 
-      <!-- Card 2: "عن المطعم" (About Story) -->
+      <!-- Card 2: "عن المطعم" (About Story with Subtle Watermark Art) -->
       <div class="portfolio-card portfolio-about-card">
-        <div class="portfolio-card-heading-group">
+        <div class="portfolio-about-watermark" aria-hidden="true">
+          <svg class="wm-restaurant" viewBox="0 0 140 130" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Top Sesame Dome Bun -->
+            <path d="M18 54C18 29 41 14 70 14C99 14 122 29 122 54" stroke-width="2.8"/>
+            <path d="M18 54C35 58 105 58 122 54" stroke-width="2.2"/>
+            <!-- Bun inner shading lines -->
+            <path d="M30 46C38 29 56 21 70 21" stroke-width="1.4" opacity="0.6"/>
+            <path d="M40 48C46 35 59 29 70 29" stroke-width="1.2" opacity="0.45"/>
+            <!-- Sesame seeds -->
+            <ellipse cx="46" cy="30" rx="2.6" ry="1.4" transform="rotate(-18 46 30)" fill="currentColor" stroke="none"/>
+            <ellipse cx="64" cy="24" rx="2.6" ry="1.4" transform="rotate(8 64 24)" fill="currentColor" stroke="none"/>
+            <ellipse cx="83" cy="26" rx="2.6" ry="1.4" transform="rotate(22 83 26)" fill="currentColor" stroke="none"/>
+            <ellipse cx="97" cy="36" rx="2.5" ry="1.4" transform="rotate(32 97 36)" fill="currentColor" stroke="none"/>
+            <ellipse cx="56" cy="40" rx="2.4" ry="1.3" transform="rotate(-10 56 40)" fill="currentColor" stroke="none"/>
+            <ellipse cx="77" cy="39" rx="2.4" ry="1.3" transform="rotate(14 77 39)" fill="currentColor" stroke="none"/>
+            <!-- Crisp Wavy Lettuce -->
+            <path d="M12 62C18 55 26 65 34 59C42 53 50 65 59 59C68 53 76 65 85 59C94 53 102 65 111 59C119 54 126 60 128 63" stroke-width="2.6"/>
+            <path d="M14 66C22 69 32 64 42 68C52 72 62 65 72 69C82 73 94 65 106 69C116 72 123 68 126 66" stroke-width="1.6" opacity="0.7"/>
+            <!-- Melted Cheese Layer & Drips -->
+            <path d="M19 72H121L116 79L103 77L95 86L86 78L68 80L56 89L48 79L29 79L22 84L19 72Z" stroke-width="2.2" fill="currentColor" fill-opacity="0.1"/>
+            <!-- Thick Grilled Burger Patty -->
+            <rect x="15" y="81" width="110" height="16" rx="8" stroke-width="2.8"/>
+            <path d="M27 89H43M52 89H70M80 89H96M104 89H113" stroke-width="1.5" opacity="0.6"/>
+            <path d="M34 93H50M64 93H82M94 93H108" stroke-width="1.2" opacity="0.45"/>
+            <!-- Bottom Bun -->
+            <path d="M20 98H120V105C120 113 111 118 98 118H42C29 118 20 113 20 105V98Z" stroke-width="2.8"/>
+            <path d="M30 110C48 113 92 113 110 110" stroke-width="1.4" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="portfolio-card-heading-group portfolio-about-heading-row">
+          <span class="portfolio-about-heading-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18"/><path d="M5 11a7 7 0 0 1 14 0"/><path d="M12 4V2"/><path d="M4 15h16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/></svg>
+          </span>
           <h3 class="portfolio-card-title" data-i18n="portfolio_about_title">عن المطعم</h3>
-          <span class="portfolio-title-bar"></span>
         </div>
         <p id="portfolio-about-text" class="portfolio-about-desc">
           في مطعمنا بنقدملك طعم أصيل ووصفات مميزة بأجود المكونات وبدون أي تنازلات على الجودة. كل وجبة بتحكي قصة نكهة من قلب المطبخ.
         </p>
       </div>
 
-      <!-- Card 3: 3 Highlight Metric Chips (طازج يوميًا / الوقت / التقييم) -->
-      <div class="portfolio-card portfolio-triple-highlights-card">
+      <!-- Card 3: 3 Separate Highlight Metric Cards (طازج يوميًا / الوقت / التقييم) -->
+      <div class="portfolio-triple-highlights-card">
         <!-- Item 1: Fresh Daily -->
         <div class="portfolio-highlight-col">
           <div class="highlight-circle-icon highlight-fresh">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
           </div>
-          <div class="highlight-title" data-i18n="portfolio_fresh_title">طازج يوميًا</div>
-          <div class="highlight-sub" data-i18n="portfolio_fresh_sub">بمكونات عالية الجودة</div>
+          <div id="portfolio-hl1-title" class="highlight-title" data-i18n="portfolio_fresh_title">طازج يوميًا</div>
+          <div id="portfolio-hl1-sub" class="highlight-sub" data-i18n="portfolio_fresh_sub">بمكونات عالية الجودة</div>
         </div>
 
         <!-- Item 2: Expected Time -->
         <div class="portfolio-highlight-col">
           <div class="highlight-circle-icon highlight-time">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           </div>
           <div id="portfolio-delivery-time-badge" class="highlight-title font-num">25 - 35 دقيقة</div>
-          <div class="highlight-sub" data-i18n="portfolio_eta_label">الوقت المتوقع للتوصيل</div>
+          <div id="portfolio-hl2-sub" class="highlight-sub" data-i18n="portfolio_eta_label">الوقت المتوقع للتوصيل</div>
         </div>
 
-        <!-- Item 3: Customer Rating -->
-        <div class="portfolio-highlight-col">
+        <!-- Item 3: Interactive Customer Rating Button -->
+        <button type="button" id="portfolio-rating-btn" class="portfolio-highlight-col portfolio-rating-trigger" onclick="window.openReviewsModal && window.openReviewsModal()" aria-label="شاهد آراء عملائنا">
           <div class="highlight-circle-icon highlight-rating">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </div>
-          <div class="highlight-title font-num" data-i18n="portfolio_rating_stat">تقييم 4.8</div>
-          <div class="highlight-sub" data-i18n="portfolio_rating_sub">من عملائنا الكرام</div>
-        </div>
+          <div id="portfolio-hl3-title" class="highlight-title font-num" data-i18n="portfolio_rating_stat">4.8</div>
+          <div id="portfolio-hl3-sub" class="highlight-sub rating-cta-hint">شوف آراء عملائنا ‹</div>
+        </button>
       </div>
 
-      <!-- Card 4: Action Buttons (اتصال & تواصل عبر واتساب) -->
+      <!-- Card 4: Action Buttons (اتصال بالمطعم & تواصل عبر واتساب) -->
       <div class="portfolio-actions-grid">
         <!-- Call Button (Solid Primary) -->
         <a id="portfolio-phone-btn" href="tel:" class="portfolio-action-btn btn-call">
+          <div class="action-btn-icon-wrap">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2Z"/></svg>
+          </div>
           <div class="action-btn-text-col">
             <span class="action-btn-main" data-i18n="portfolio_call_btn">اتصال</span>
-            <span class="action-btn-sub" data-i18n="portfolio_call_sub">للاستفسار والحجز</span>
-          </div>
-          <div class="action-btn-icon-wrap">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span class="action-btn-sub" data-i18n="portfolio_call_sub">بالمطعم</span>
           </div>
         </a>
 
-        <!-- WhatsApp Button (White with Green border) -->
+        <!-- WhatsApp Button (Solid Green) -->
         <a id="portfolio-wa-btn" href="#" target="_blank" rel="noopener" class="portfolio-action-btn btn-whatsapp">
-          <div class="action-btn-text-col">
-            <span class="action-btn-main" data-i18n="portfolio_wa_btn">تواصل عبر واتساب</span>
-            <span class="action-btn-sub" data-i18n="portfolio_wa_sub">رد سريع خلال دقائق</span>
-          </div>
           <div class="action-btn-icon-wrap wa-icon-wrap">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94a11.89 11.89 0 0 0 1.6 6L0 24l6.23-1.63a11.9 11.9 0 0 0 5.8 1.49h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.46-8.44zm-8.48 18.4h-.01a9.9 9.9 0 0 1-5.04-1.39l-.36-.21-3.74.98 1-3.64-.23-.37a9.9 9.9 0 0 1-1.52-5.31c0-5.48 4.46-9.94 9.95-9.94 2.65 0 5.15 1.03 7.02 2.91a9.88 9.88 0 0 1 2.91 7.03c0 5.48-4.46 9.94-9.98 9.94zm5.46-7.46c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.18.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.18-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.53-.08-.15-.68-1.64-.93-2.25-.24-.6-.49-.51-.68-.52h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.03-1.05 2.5 0 1.48 1.08 2.9 1.23 3.1.15.2 2.12 3.24 5.13 4.54.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.18-1.42-.08-.12-.28-.2-.58-.35z"/></svg>
+          </div>
+          <div class="action-btn-text-col">
+            <span class="action-btn-main" data-i18n="portfolio_wa_btn">تواصل عبر واتساب</span>
+            <span class="action-btn-sub" data-i18n="portfolio_wa_sub">للاستفسار أو الطلب</span>
           </div>
         </a>
       </div>
 
-      <!-- Card 5: Location Card -->
+      <!-- Card 5: Location Card with Stylized Mini-Map & Directions Button -->
       <a id="portfolio-map-link" href="#" target="_blank" rel="noopener" class="portfolio-card portfolio-location-card">
-        <div class="location-right-group">
+        <div class="location-info-side">
           <div class="location-pin-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
           </div>
-          <span id="portfolio-address-text" class="location-address-name"></span>
+          <div class="location-text-col">
+            <span class="location-label-title">العنوان</span>
+            <span id="portfolio-address-text" class="location-address-name"></span>
+          </div>
         </div>
-        <div class="location-left-arrow">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        <div class="location-map-preview" aria-hidden="true">
+          <svg class="location-map-svg" viewBox="0 0 180 96" preserveAspectRatio="xMidYMid slice">
+            <rect width="180" height="96" fill="#DCE4EC"/>
+            <path d="M-10 22 L190 42" stroke="#FFFFFF" stroke-width="8"/>
+            <path d="M-10 70 L190 54" stroke="#FFFFFF" stroke-width="6"/>
+            <path d="M40 -10 L65 110" stroke="#FFFFFF" stroke-width="7"/>
+            <path d="M128 -10 L114 110" stroke="#FFFFFF" stroke-width="6"/>
+            <path d="M88 -10 L96 110" stroke="#F8FAFC" stroke-width="3.5"/>
+            <rect x="68" y="28" width="24" height="16" rx="2" fill="#C7D5E4"/>
+            <rect x="130" y="14" width="28" height="20" rx="2" fill="#C8E1C8"/>
+            <rect x="12" y="42" width="26" height="18" rx="2" fill="#C7D5E4"/>
+            <rect x="124" y="64" width="32" height="18" rx="2" fill="#C7D5E4"/>
+            <path d="M-10 22 L190 42" stroke="#CBD5E1" stroke-width="1"/>
+          </svg>
+          <span class="location-map-pin-dot">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="#EF4444"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+          </span>
+          <span class="location-map-cta-pill">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            <span>اعرف طريقك</span>
+          </span>
         </div>
       </a>
 
       <!-- Card 6: Follow us on Social Media -->
       <div id="portfolio-social-card" class="portfolio-card portfolio-social-box">
         <div class="social-box-header">
-          <span class="social-decor-line"></span>
           <span class="social-header-pill">
             <span class="social-header-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             </span>
             <span class="social-header-title" data-i18n="portfolio_social_follow">تابعنا على السوشيال ميديا</span>
           </span>
-          <span class="social-decor-line"></span>
         </div>
         <div class="social-round-buttons-row">
           <!-- Facebook Official Mark -->
           <a id="portfolio-social-fb" href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-brand-btn social-fb-btn" title="فيسبوك" aria-label="فيسبوك">
-            <svg viewBox="0 0 24 24" width="48" height="48" fill="#FFFFFF" aria-hidden="true"><path d="M13.874 23.854v-8.385h2.796l.532-3.47h-3.328V9.749c0-.949.465-1.874 1.956-1.874h1.513V4.922s-1.374-.235-2.686-.235c-2.741 0-4.533 1.662-4.533 4.669v2.643H7.078v3.47h3.047v8.385a12.1 12.1 0 0 0 3.749 0z"/></svg>
+            <svg viewBox="0 0 24 24" width="44" height="44" fill="#FFFFFF" aria-hidden="true"><path d="M13.874 23.854v-8.385h2.796l.532-3.47h-3.328V9.749c0-.949.465-1.874 1.956-1.874h1.513V4.922s-1.374-.235-2.686-.235c-2.741 0-4.533 1.662-4.533 4.669v2.643H7.078v3.47h3.047v8.385a12.1 12.1 0 0 0 3.749 0z"/></svg>
           </a>
 
           <!-- Instagram Official Mark -->
           <a id="portfolio-social-ig" href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-brand-btn social-ig-btn" title="انستجرام" aria-label="انستجرام">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="#FFFFFF" stroke-width="2.15"/><circle cx="12" cy="12" r="4.3" stroke="#FFFFFF" stroke-width="2.15"/><circle cx="17.3" cy="6.7" r="1.4" fill="#FFFFFF"/></svg>
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="#FFFFFF" stroke-width="2.15"/><circle cx="12" cy="12" r="4.3" stroke="#FFFFFF" stroke-width="2.15"/><circle cx="17.3" cy="6.7" r="1.4" fill="#FFFFFF"/></svg>
           </a>
 
           <!-- TikTok Official Multi-Layer Mark -->
           <a id="portfolio-social-tt" href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-brand-btn social-tt-btn" title="تيك توك" aria-label="تيك توك">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
               <path fill="#25F4EE" d="M16.1 6.1a4.7 4.7 0 0 1-3.5-4.1h-3.1v13.1a2.7 2.7 0 0 1-2.7 2.6 2.7 2.7 0 0 1-1.9-.8 2.7 2.7 0 0 0 2.6 1.9 2.7 2.7 0 0 0 2.7-2.6V3.1h2.4a4.7 4.7 0 0 0 3.5 3.8V6.1z" opacity="0.95"/>
               <path fill="#FE2C55" d="M20.2 7.2a4.8 4.8 0 0 1-3.5-1.1v8.7a6.1 6.1 0 1 1-5.2-6v3.1a2.8 2.8 0 1 0 1.9 2.7V2h3.2a4.8 4.8 0 0 0 3.6 4.1v1.1z" transform="translate(0.7 0.7)" opacity="0.95"/>
               <path fill="#FFFFFF" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.82 4.49 6.27 6.27 0 0 0 1.87-4.49V8.62a8.28 8.28 0 0 0 4.9 1.58V6.75a4.85 4.85 0 0 1-1-.06z"/>
             </svg>
+          </a>
+
+          <!-- YouTube Official Mark (Shown when youtubeUrl is configured) -->
+          <a id="portfolio-social-yt" href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-brand-btn social-yt-btn" title="يوتيوب" aria-label="يوتيوب" style="display:none;">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="#FFFFFF" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.25 3.6-6.25 3.6Z"/></svg>
           </a>
         </div>
       </div>
@@ -2880,8 +2950,8 @@
   <script src="js/core/niche-engine.js?v=203.1"></script>
   <script src="js/store.js?v=204.7"></script>
   <script src="js/core/qrcode.min.js?v=203.1"></script>
-  <script src="js/client/client-core.js?v=204.7"></script>
-  <script src="js/client/menu-view.js?v=203.5"></script>
+  <script src="js/client/client-core.js?v=209.2"></script>
+  <script src="js/client/menu-view.js?v=209.6"></script>
   <script src="js/client/stories-viewer.js?v=203.1"></script>
   <script src="js/client/customizer-modal.js?v=203.8"></script></script>
   <script src="js/client/cart-ledger.js?v=203.9"></script>

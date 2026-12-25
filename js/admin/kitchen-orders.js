@@ -3094,6 +3094,7 @@ function getCustomerOrderSummary(rawPhone, rawName) {
   let completedOrders = 0;
   let latestAddress = '';
   let latestAvatar = '';
+  let latestPhone = '';
   for (const o of matched) {
     if (o.status !== 'cancelled') {
       totalSpent += (parseFloat(o.finalTotal) || 0);
@@ -3101,6 +3102,7 @@ function getCustomerOrderSummary(rawPhone, rawName) {
     }
     if (!latestAddress && o.customer && o.customer.address) latestAddress = o.customer.address;
     if (!latestAvatar && o.customer && isSafeCustomerAvatarUrl(o.customer.avatar)) latestAvatar = o.customer.avatar;
+    if (!latestPhone && o.customer && o.customer.phone) latestPhone = String(o.customer.phone).trim();
   }
   const activeOrDoneCount = matched.filter(o => o.status !== 'cancelled').length;
   const avgOrder = activeOrDoneCount > 0 ? (totalSpent / activeOrDoneCount) : 0;
@@ -3128,6 +3130,7 @@ function getCustomerOrderSummary(rawPhone, rawName) {
     lastOrderAt,
     latestAddress,
     latestAvatar,
+    latestPhone,
     tierLabel,
     tierColor,
     tierBg,
@@ -3141,7 +3144,7 @@ function ensureCustomerProfileModal() {
   if (el) return el;
   el = document.createElement('div');
   el.id = 'harpy-customer-profile-modal';
-  el.style.cssText = 'position:fixed;inset:0;z-index:9990;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);';
+  el.style.cssText = 'position:fixed;inset:0;z-index:10080;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);';
   el.innerHTML = `
     <div id="harpy-customer-profile-dialog" style="width:100%;max-width:460px;max-height:86vh;overflow-y:auto;background:var(--surface,#ffffff);color:var(--text-main,#0f172a);border:1px solid var(--border,rgba(15,23,42,0.12));border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,0.28);padding:18px;box-sizing:border-box;direction:rtl;">
       <div id="harpy-customer-profile-body"></div>
@@ -3168,7 +3171,7 @@ function openCustomerProfileModal(encodedPhone, encodedName) {
   const name = decodeURIComponent(encodedName || 'عميل');
   const s = getCustomerOrderSummary(phone, name);
   const currency = (typeof Store !== 'undefined' && Store.getSettings && Store.getSettings()?.currency) || 'ج.م';
-  const cleanPhone = phone.replace(/[^0-9]/g, '');
+  const cleanPhone = (phone || s.latestPhone || '').replace(/[^0-9]/g, '');
   const waDigits = cleanPhone.startsWith('0') ? ('2' + cleanPhone) : cleanPhone;
   const lastDateStr = s.lastOrderAt ? new Date(s.lastOrderAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '—';
   const safeName = (typeof esc === 'function') ? esc(name) : name;
