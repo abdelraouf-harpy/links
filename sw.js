@@ -6,7 +6,7 @@ try {
   console.warn("[SW] OneSignal worker import notice:", e);
 }
 
-const CACHE_NAME = 'order-pwa-v209.7';
+const CACHE_NAME = 'order-pwa-v209.8';
 const IMAGE_CACHE_NAME = 'order-images-v6';
 const ASSETS_TO_CACHE = [
   './',
@@ -53,7 +53,7 @@ const ASSETS_TO_CACHE = [
   './js/core/i18n.js?v=203.1',
   './js/core/niche-engine.js?v=203.1',
   './js/core/module-enforcer.js?v=203.1',
-  './js/store.js?v=204.7',
+  './js/store.js?v=209.8',
   './js/admin/admin-core.js?v=203.1',
   './js/admin/admin-auth.js?v=203.1',
   './js/admin/kitchen-orders.js?v=207.9',
@@ -66,7 +66,7 @@ const ASSETS_TO_CACHE = [
   './js/admin/pos-terminal.js?v=203.8',
   './js/admin/admin-push.js?v=203.1',
   './js/client/client-core.js?v=209.2',
-  './js/client/menu-view.js?v=209.6',
+  './js/client/menu-view.js?v=209.8',
   './js/client/stories-viewer.js?v=203.1',
   './js/client/customizer-modal.js?v=203.8',
   './js/client/cart-ledger.js?v=203.9',

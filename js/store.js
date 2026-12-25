@@ -882,7 +882,9 @@ const Store = {
       return false;
     }
 
-    this._isCloudDataLoaded = true;
+    if (data.products !== undefined || data.categories !== undefined) {
+      this._isCloudDataLoaded = true;
+    }
     const now = Date.now();
     let hasChanges = false;
     const defaults = isDemo ? DEFAULT_SETTINGS : BLANK_SETTINGS;
@@ -1087,8 +1089,10 @@ const Store = {
     } catch(e) {}
 
     const processSnapshotData = (data) => {
-      this._isCloudDataLoaded = true;
       if (isDestroyed || !data) return;
+      if (data.products !== undefined || data.categories !== undefined) {
+        this._isCloudDataLoaded = true;
+      }
       if (isDemo) {
         if (!data.categories || (Array.isArray(data.categories) && data.categories.length === 0)) data.categories = DEFAULT_CATEGORIES;
         if (!data.products || (Array.isArray(data.products) && data.products.length === 0)) data.products = DEFAULT_PRODUCTS;

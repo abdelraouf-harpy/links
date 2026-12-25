@@ -149,6 +149,7 @@ function renderCategories() {
   const categories = Store.getCategories();
 
   if (categories.length === 0 && typeof Store !== 'undefined' && Store.isCloudDataLoaded && !Store.isCloudDataLoaded()) {
+    lastRenderedCategoriesSignature = '';
     elements.categoriesContainer.innerHTML = `
       <div class="cat-card-pill skeleton-shimmer" style="width:72px; height:36px; border-radius:18px; opacity:0.65; display:inline-block;"></div>
       <div class="cat-card-pill skeleton-shimmer" style="width:88px; height:36px; border-radius:18px; opacity:0.65; display:inline-block;"></div>
@@ -361,6 +362,7 @@ function renderProducts(forceRebuild = false) {
     if (sortedProds.length === 0) {
       const isCloudReady = typeof Store !== 'undefined' && Store.isCloudDataLoaded && Store.isCloudDataLoaded();
       if (!isCloudReady) {
+        lastRenderedProductsSignature = '';
         elements.productsContainer.innerHTML = renderSkeletonCards(6);
       } else if (typeof navigator !== 'undefined' && !navigator.onLine) {
         elements.productsContainer.innerHTML = `
