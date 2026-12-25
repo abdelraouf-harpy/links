@@ -1,7 +1,7 @@
 {
   "elmetaashy": {
     "slug": "elmetaashy",
-    "name": "El Metaashy",
+    "name": "𝙀𝙡 𝙈𝙚𝙩𝙖𝙖𝙨𝙝𝙮",
     "logo": "https://res.cloudinary.com/pq2pimug/image/upload/v1794336402/mnl4qazblj9bhwpnocy5.jpg",
     "desc": "الجوع لما ينادي.. المتعشي هو الحل 🍔🔥",
     "businessType": "restaurant",
@@ -14,13 +14,5 @@
     "desc": "أشهى المشويات، البرجر الفاخر، والبيتزا الإيطالية على أصولها",
     "businessType": "restaurant",
     "customDomain": ""
-  },
-  "smoke": {
-    "slug": "smoke",
-    "name": "Smoke",
-    "logo": "https://harpymenu.com/assets/brand/harpy_order_emblem_transparent.png",
-    "desc": "متجر Smoke الإلكتروني والطلب المباشر",
-    "businessType": "store",
-    "customDomain": "amounsmoke.com"
   }
 }
