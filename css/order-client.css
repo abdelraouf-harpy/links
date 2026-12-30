@@ -9987,29 +9987,55 @@ html, body {
 }
 .products-flow.view-mode-dual .food-item-footer {
   margin-top: auto !important;
-  padding-top: 5px !important;
+  padding-top: 6px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 6px !important;
-  flex-wrap: wrap !important;
+  gap: 4px !important;
+  flex-wrap: nowrap !important;
 }
 .products-flow.view-mode-dual .food-item-price {
-  font-size: clamp(15.5px, 4.1vw, 17px) !important;
+  font-size: clamp(13px, 3.6vw, 16px) !important;
   font-weight: 900 !important;
   color: var(--primary) !important;
   white-space: nowrap !important;
+  min-width: 0 !important;
 }
 .products-flow.view-mode-dual .btn-quick-add {
-  padding: 6px 10px !important;
-  font-size: 12.5px !important;
-  min-height: 32px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  min-height: 30px !important;
+  height: 30px !important;
+}
+.products-flow.view-mode-dual .qty-stepper {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 2px 3px !important;
+  gap: 2px !important;
+  flex-shrink: 0 !important;
+}
+.products-flow.view-mode-dual .qty-stepper-btn {
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  min-height: 22px !important;
+  font-size: 13px !important;
+}
+.products-flow.view-mode-dual .qty-stepper-btn svg {
+  width: 11px !important;
+  height: 11px !important;
+}
+.products-flow.view-mode-dual .qty-stepper-val {
+  min-width: 14px !important;
+  font-size: 0.8rem !important;
+  padding: 0 1px !important;
 }
 @media (max-width: 375px) {
   .products-flow.view-mode-dual { gap: 8px !important; }
-  .products-flow.view-mode-dual .food-item-body { padding: 8px 9px 9px !important; }
-  .products-flow.view-mode-dual .food-item-title { font-size: 14.5px !important; }
-  .products-flow.view-mode-dual .food-item-price { font-size: 15px !important; }
+  .products-flow.view-mode-dual .food-item-body { padding: 8px 8px 9px !important; }
+  .products-flow.view-mode-dual .food-item-title { font-size: 14px !important; }
+  .products-flow.view-mode-dual .food-item-price { font-size: 13px !important; }
+  .products-flow.view-mode-dual .btn-quick-add { padding: 0 8px !important; font-size: 11.5px !important; }
 }
 
 /* ── B. Vertical View (1 Compact Card per Row on Mobile — V2 16:9) ── */
